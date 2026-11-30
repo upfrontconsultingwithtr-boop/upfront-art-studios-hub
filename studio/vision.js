@@ -17,8 +17,159 @@
    status.textContent = 'Saved vision boards could not be opened.';
  }
  if (!boards.length) boards.push(makeBoard());
- let current = 0;
+ let current = 0, dragged = null;
  const board = () => boards[current];
+
+ const library = [
+   ...[
+     ['sunrise','Golden Horizon','#472455','#fb866b','#ffd395','#3c2f65'],
+     ['mountains','The Long View','#252359','#927bcb','#f5d9ac','#463878'],
+     ['ocean','Open Water','#125166','#76c3b2','#fff0c6','#17465f'],
+     ['moon','Moonlit Reset','#191736','#625596','#f3e5ff','#312d57'],
+     ['garden','Room to Grow','#174d48','#82b693','#ffd3bb','#224d4e'],
+     ['city','City of Possibility','#30184a','#c770a1','#ffdaa3','#38234d'],
+     ['desert','A Slower Morning','#743c6a','#ef9b78','#ffe3a2','#9c5372'],
+     ['stars','Unmapped Sky','#191944','#5653ab','#c9f4ff','#282654']
+   ].map(([id,label,top,bottom,light,land])=>({id,label,top,bottom,light,land,kind:'clip'})),
+   ...[
+     ['spark','Make it shine','✦','#f8cd6b'],['heart','Lead with love','♥','#f5a6cb'],
+     ['bloom','Bloom at your pace','✿','#f1b7e9'],['moon-sticker','Rest is productive','☾','#c5b4ff'],
+     ['star','Dream bigger','★','#ffd57f'],['arrow','Keep moving','→','#88dfda'],
+     ['check','Small wins count','✓','#b8e6a4'],['sun','More joy, please','☀','#ffc6a1']
+   ].map(([id,label,symbol,bg])=>({id,label,symbol,bg,kind:'sticker'})),
+   ...[
+     'I can begin before I feel ready.',
+     'Small steps are still forward.',
+     'I give my creativity room to breathe.',
+     'Rest supports the life I am building.',
+     'I can change direction with care.',
+     'My ideas deserve time and attention.',
+     'I make space for work that matters to me.',
+     'I can celebrate progress while I keep growing.',
+     'I choose consistency over perfection.',
+     'I have permission to make something just for joy.',
+     'I am learning to trust my own taste.',
+     'My next chapter can start with one choice.'
+   ].map((label,index)=>({id:'affirmation-'+index,label,kind:'affirmation'}))
+ ];
+ const assets = new Map(library.map(item=>[item.id,item]));
+ const clippingImages = new Map();
+ function clippingImage(item) {
+   if(clippingImages.has(item.id)) return clippingImages.get(item.id);
+   const canvas=document.createElement('canvas');
+   canvas.width=480;canvas.height=320;
+   const art=canvas.getContext('2d');
+   const sky=art.createLinearGradient(0,0,0,320);
+   sky.addColorStop(0,item.top);sky.addColorStop(1,item.bottom);
+   art.fillStyle=sky;art.fillRect(0,0,480,320);
+   function circle(x,y,r,fill){art.fillStyle=fill;art.beginPath();art.arc(x,y,r,0,Math.PI*2);art.fill();}
+   const index=library.indexOf(item);
+   circle(110+(index*79)%250,96+(index*13)%45,38+(index*7)%32,item.light);
+   art.globalAlpha=.48;
+   for(let i=0;i<22;i++) circle((23+i*113+index*31)%480,(18+i*29)%151,1+i%3*.55,item.light);
+   art.globalAlpha=1;
+   function ridge(color,points){
+     art.fillStyle=color;art.beginPath();art.moveTo(0,320);
+     for(const point of points)art.lineTo(...point);
+     art.lineTo(480,320);art.closePath();art.fill();
+   }
+   if(item.id==='city'){
+     for(let i=0;i<11;i++){
+       const height=58+(i*53)%135;
+       art.fillStyle=item.land;art.fillRect(i*45,320-height,37,height);
+       for(let y=335-height;y<305;y+=16){art.fillStyle=item.light;art.fillRect(i*45+10,y,4,6);}
+     }
+   }else if(item.id==='ocean'){
+     art.fillStyle=item.land;art.fillRect(0,190,480,130);art.strokeStyle=item.light;art.globalAlpha=.42;
+     for(let i=0;i<18;i++){art.beginPath();art.moveTo((i*61)%420,196+i*6);art.lineTo((i*61)%420+28+i*2,196+i*6);art.stroke();}
+   }else{
+     ridge(item.land,[[0,222],[75,169+index*3],[150,204],[245,145+(index*19)%50],[352,225],[480,179+index*3]]);
+     art.globalAlpha=.5;
+     ridge(item.top,[[0,267],[112,212],[222,267],[320,206],[420,251],[480,228]]);
+     if(item.id==='garden'){
+       art.globalAlpha=1;
+       for(let i=0;i<11;i++){
+         const x=18+i*46,y=246+(i*19)%48;
+         art.strokeStyle=item.light;art.beginPath();art.moveTo(x,320);art.lineTo(x+11,y);art.stroke();
+         circle(x+11,y,5+i%3,item.light);
+       }
+     }
+   }
+   art.globalAlpha=1;
+   const url=canvas.toDataURL('image/jpeg',.88);
+   clippingImages.set(item.id,url);
+   return url;
+ }
+ const examples=[
+   {title:'A softer season',palette:'peach',description:'Rest, rituals, and a little room to grow.',pieces:['desert','affirmation-3','moon-sticker','garden','affirmation-10','heart']},
+   {title:'My creative era',palette:'violet',description:'Build the practice you want to come back to.',pieces:['stars','spark','affirmation-2','city','affirmation-4','star']},
+   {title:'Next horizon',palette:'teal',description:'A board for brave, steady change.',pieces:['ocean','affirmation-1','arrow','mountains','affirmation-8','check']}
+ ];
+ function cardFromPiece(id) {
+   const item=assets.get(id);
+   return {kind:item.kind,value:item.label,asset:id};
+ }
+ function cardContent(card) {
+   const item=assets.get(card.asset);
+   if(card.kind==='photo'||(card.kind==='clip'&&item?.kind==='clip')){
+     const img=document.createElement('img');
+     if(card.kind==='clip')img.src=clippingImage(item);
+     else if(/^data:image\/jpeg;base64,/.test(card.value))img.src=card.value;
+     img.alt=item?.label||'Vision board photo';
+     return img;
+   }
+   const text=document.createElement('p');
+   if(card.kind==='sticker'&&item?.kind==='sticker'){
+     const icon=document.createElement('span');icon.className='vision-sticker-mark';
+     icon.textContent=item.symbol;icon.setAttribute('aria-hidden','true');
+     text.style.setProperty('--sticker',item.bg);
+     text.append(icon,card.value);
+   }else{text.textContent=card.value;}
+   return text;
+ }
+ function pdfBoard(source){
+   return {...source,cards:source.cards.map(card=>{
+     const item=assets.get(card.asset);
+     if(card.kind==='clip'&&item?.kind==='clip')return {kind:'photo',value:clippingImage(item)};
+     if(card.kind==='sticker'&&item?.kind==='sticker')return {...card,stickerColor:item.bg};
+     return card;
+   })};
+ }
+ function renderLibrary(category){
+   document.querySelectorAll('[data-vision-category]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.visionCategory===category)));
+   byId('vision-library').dataset.category=category;
+   byId('vision-library').replaceChildren(...library.filter(item=>item.kind===category).map(item=>{
+     const button=document.createElement('button');
+     button.className='vision-piece';button.type='button';
+     if(item.kind==='affirmation')button.textContent=item.label;
+     else{
+       button.append(cardContent(cardFromPiece(item.id)));
+       if(item.kind==='clip'){const label=document.createElement('strong');label.textContent=item.label;button.append(label);}
+     }
+     button.setAttribute('aria-label','Add '+item.label+' to board');
+     button.onclick=()=>addCard(board(),cardFromPiece(item.id));
+     return button;
+   }));
+ }
+ function renderExamples(){
+   byId('vision-example-grid').replaceChildren(...examples.map(example=>{
+     const preview=document.createElement('article');
+     preview.className='vision-sheet vision-example';preview.dataset.palette=example.palette;
+     const heading=document.createElement('h4');heading.textContent=example.title;
+     const note=document.createElement('p');note.textContent=example.description;
+     const cards=document.createElement('div');cards.className='vision-example-cards';
+     for(const id of example.pieces){
+       const card=cardFromPiece(id),tile=document.createElement('div');
+       tile.className='vision-tile';tile.dataset.kind=card.kind;tile.append(cardContent(card));cards.append(tile);
+     }
+     const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Remix this board';
+     button.onclick=()=>{
+       boards.push({title:example.title+' · My remix',palette:example.palette,cards:example.pieces.map(cardFromPiece)});
+       current=boards.length-1;render();save();title.focus();
+     };
+     preview.append(heading,note,cards,button);return preview;
+   }));
+ }
 
  function save() {
    try {
@@ -49,13 +200,20 @@
    byId('vision-cards').replaceChildren(...cards.map((card, index) => {
      const tile = document.createElement('div');
      tile.className = 'vision-tile';
-     const content = document.createElement(card.kind === 'photo' ? 'img' : 'p');
-     if (card.kind === 'photo') {
-       if (/^data:image\/jpeg;base64,/.test(card.value)) content.src = card.value;
-       content.alt = 'Vision board photo';
-     } else {
-       content.textContent = card.value;
-     }
+     tile.dataset.kind=card.kind;
+     const content=cardContent(card);
+     tile.draggable=true;
+     tile.ondragstart=event=>{dragged={board:board(),index};event.dataTransfer.setData('text/plain','vision-card');};
+     tile.ondragend=()=>{dragged=null;};
+     tile.ondragover=event=>{if(dragged?.board===board())event.preventDefault();};
+     tile.ondrop=event=>{
+       if(dragged?.board!==board())return;
+       event.preventDefault();
+       const from=dragged.index;dragged=null;
+       if(from===index)return;
+       const [piece]=cards.splice(from,1);
+       cards.splice(index,0,piece);render();save();
+     };
      const actions = document.createElement('div');
      actions.className = 'vision-card-actions';
      for (const [label, offset] of [['Earlier', -1], ['Later', 1], ['Remove', 0]]) {
@@ -159,7 +317,7 @@
    const button = byId('vision-download');
    button.disabled = true;
    try {
-     await downloadVisionPdf(board());
+     await downloadVisionPdf(pdfBoard(board()));
      status.textContent = 'Your PDF is ready.';
    } catch {
      status.textContent = 'The PDF could not be created. Try the print button.';
@@ -167,5 +325,8 @@
      button.disabled = !board().cards.length;
    }
  };
+ document.querySelectorAll('[data-vision-category]').forEach(button=>button.onclick=()=>renderLibrary(button.dataset.visionCategory));
+ renderLibrary('clip');
+ renderExamples();
  render();
 })();
