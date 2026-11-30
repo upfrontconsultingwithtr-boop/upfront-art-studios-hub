@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=neon-controls-1">
+<link rel="stylesheet" href="styles.css?v=local-critique-1">
 <link rel="stylesheet" href="vision.css?v=scrapbook-1">
 <title>Upfront Art Studio</title>
 </head>
@@ -97,6 +97,11 @@
         <h3 id="challengeReviewTitle">Studio Coach</h3>
         <p class="note">Checks whether your marks are visible on the paper and helps you compare your study with the lesson brief. There are no grades.</p>
         <button id="reviewChallenge" class="primary" type="button">Submit artwork for review</button>
+        <div id="aiCritiquePanel" class="ai-critique" hidden>
+          <button id="aiCritiqueButton" class="secondary" type="button">Ask for AI critique</button>
+          <p id="aiCritiqueHint" class="note">Optional feedback. Your canvas stays on this device. First use may download your browser’s model.</p>
+          <p id="aiCritiqueOutput" role="status"></p>
+        </div>
         <p id="challengeVerdict" role="status">Draw on the lesson canvas, then request a review.</p>
         <label id="challengeCritiqueLabel"><input id="challengeCritique" type="checkbox"> I checked my artwork against the lesson’s critique.</label>
         <button id="completeLesson" class="primary" type="button" disabled>Continue to next lesson</button>
@@ -294,7 +299,7 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=neon-controls-1"></script>
+<script src="app.js?v=local-critique-1"></script>
 <script src="vision-pdf.js?v=clippings-1"></script>
 <script src="vision.js?v=clippings-1"></script>
 <script>

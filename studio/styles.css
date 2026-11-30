@@ -402,3 +402,8 @@ main .view select:disabled{opacity:.68}
 .studio-search input::placeholder{color:#d8c3de}
 .color-results{text-align:left;margin:.35rem 0 .8rem}
 @media(forced-colors:active){main .view select{appearance:auto;background-image:none}.studio-search::before,.studio-search::after{display:none}.studio-search input{padding-inline-start:12px}}
+
+.ai-critique{padding:12px;margin:12px 0;border:1px solid #8ddaea;border-radius:14px;background:linear-gradient(125deg,#25334d,#37244b)}
+.ai-critique[hidden]{display:none}
+.ai-critique .note{text-align:left;color:#eee1f7;margin:.55em 0}
+#aiCritiqueOutput{white-space:pre-wrap;overflow-wrap:anywhere;color:#dcfbff;margin:0}
