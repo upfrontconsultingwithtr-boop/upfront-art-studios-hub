@@ -1004,9 +1004,17 @@ function openPicture(id){
 }
 function filterPictures(){
  const level=colorFilter.value;
- const items=colorCatalog.filter(p=>level==='all'||String(p.level)===level);
- colorPicker.replaceChildren(...items.map(p=>new Option(p.title+' · '+skillLevels[p.level].name+' · '+p.regions.length+' regions',p.id)));
- colorPicker.value=items.some(p=>p.id===picture.id)?picture.id:items[0].id;
+ const query=$('#artworkSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const matches=colorCatalog.filter(p=>{
+  const searchable=(p.title+' '+skillLevels[p.level].name+' '+p.regions.length+' regions').toLowerCase();
+  return (level==='all'||String(p.level)===level)&&query.every(term=>searchable.includes(term));
+ });
+ const count=matches.length;
+ $('#colorResults').textContent=count?count+' '+(count===1?'artwork':'artworks')+' to choose from.':'No matching artwork. Try another search or difficulty.';
+ colorPicker.disabled=!count;
+ colorPicker.replaceChildren(...(count?matches.map(p=>new Option(p.title+' · '+skillLevels[p.level].name+' · '+p.regions.length+' regions',p.id)):[new Option('No matches','')]));
+ if(!count)return;
+ colorPicker.value=matches.some(p=>p.id===picture.id)?picture.id:matches[0].id;
  openPicture(colorPicker.value);
 }
 function fillRegion(target,restoreFocus=false){
@@ -1027,6 +1035,7 @@ function fillRegion(target,restoreFocus=false){
  if(restoreFocus)(next?colorArt.querySelector('[data-region="'+next.id+'"]'):$('#exportColor')).focus();
 }
 colorFilter.onchange=filterPictures;
+$('#artworkSearch').addEventListener('input',filterPictures);
 colorPicker.onchange=()=>openPicture(colorPicker.value);
 $('#colorZoom').onchange=()=>paintDesign();
 colorArt.addEventListener('click',event=>fillRegion(event.target));

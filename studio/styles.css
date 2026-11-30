@@ -371,3 +371,34 @@ main{max-width:1700px;margin-left:112px;padding:0 clamp(16px,2.3vw,42px)}
 #writingText{background-color:#fff7eb;color:#302139;background-image:repeating-linear-gradient(0deg,transparent 0 calc(1.65em - 1px),#906c851f calc(1.65em - 1px) 1.65em);line-height:1.65}
 #activities .activity{box-shadow:0 4px 12px #11092378}
 #gallery .gallery-large img{border:5px solid #fff5e5;box-shadow:0 6px 12px #0b051b77}
+
+/* Keep native selection behavior with Studio-specific chrome. */
+#learn{--control-edge:#aa9af0;--control-glow:#ad87ff55}
+#studio,#gallery{--control-edge:#87d8ec;--control-glow:#5dd7ee44}
+#color{--control-edge:#f3b993;--control-glow:#fa9bca55}
+#write{--control-edge:#d398ef;--control-glow:#cf84f15c}
+#vision{--control-edge:#e7b7e8;--control-glow:#ee95db48}
+main .view select, #write select, .studio-search input{
+ min-height:44px;border:1px solid var(--control-edge,#ae90e9);border-radius:13px;
+ color:#fff3fd;background-color:#201934;
+ box-shadow:0 2px 0 #100b23,inset 0 0 10px var(--control-glow,#ad87ff40);
+ color-scheme:dark;font:inherit;
+}
+main .view select{
+ appearance:none;
+ padding:8px 39px 8px 12px;
+ background-image:linear-gradient(45deg,transparent 50%,var(--control-edge,#ae90e9) 50%),linear-gradient(135deg,var(--control-edge,#ae90e9) 50%,transparent 50%),linear-gradient(115deg,#30204e,#191b35);
+ background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%,0 0;
+ background-size:6px 6px,6px 6px,100% 100%;background-repeat:no-repeat;
+}
+main .view select option{background:#251d38;color:#fff3fd}
+main .view select:focus-visible,.studio-search input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+main .view select:disabled{opacity:.68}
+.artwork-search-field{flex:1 1 100%}
+.studio-search{position:relative;display:block;width:100%}
+.studio-search::before{content:"";position:absolute;left:15px;top:13px;width:12px;height:12px;border:2px solid var(--control-edge);border-radius:50%;pointer-events:none}
+.studio-search::after{content:"";position:absolute;left:27px;top:26px;width:8px;height:2px;transform:rotate(45deg);background:var(--control-edge);pointer-events:none}
+.studio-search input{width:100%;padding:8px 14px 8px 41px;background-image:linear-gradient(115deg,#332143,#19213b)}
+.studio-search input::placeholder{color:#d8c3de}
+.color-results{text-align:left;margin:.35rem 0 .8rem}
+@media(forced-colors:active){main .view select{appearance:auto;background-image:none}.studio-search::before,.studio-search::after{display:none}.studio-search input{padding-inline-start:12px}}
