@@ -1,4 +1,4 @@
-const CACHE='upfront-hub-neon-entry-v1';
+const CACHE='upfront-hub-neon-entry-v2';
 const PREFIX='upfront-hub-';
 const ASSETS=['/','/index.html','/command-hub.html','/hub.webmanifest','/manifest.webmanifest','/icon-192.png','/icon-512.png','/assets/upfront-art-studio-neon.png'];
 const FALLBACK_PAGES=new Map([['/','/index.html'],['/index.html','/index.html'],['/command-hub.html','/command-hub.html']]);

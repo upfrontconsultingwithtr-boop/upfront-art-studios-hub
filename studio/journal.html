@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#25113e">
+<title>Password Journal | Upfront Art Studio</title>
+<link rel="stylesheet" href="./journal.css">
+<script type="module" src="./journal.js"></script>
+</head>
+<body>
+<main class="journal" data-style="violet">
+  <header class="site-header">
+    <a href="./">Upfront Art Studio</a>
+    <div class="header-actions">
+      <button type="button" id="backup" class="quiet" hidden>Export encrypted backup</button>
+      <button type="button" id="lock" class="quiet" hidden>Lock journal</button>
+    </div>
+  </header>
+  <header class="cover">
+    <p class="eyebrow">Upfront Art Studio</p>
+    <h1>Password Journal</h1>
+    <p>Your private diary for thoughts, memories, and moods.</p>
+    <div class="clasp" aria-hidden="true"><span></span></div>
+  </header>
+  <p id="status" class="notice" role="status"></p>
+  <section id="locked" class="auth card" aria-labelledby="auth-title">
+    <h2 id="auth-title">Open your journal</h2>
+    <p id="auth-help">Checking for a journal on this device…</p>
+    <form id="auth" autocomplete="off" hidden>
+      <label for="password">Passphrase</label>
+      <input id="password" type="password" maxlength="256" autocomplete="off" required>
+      <label id="repeat-label" for="repeat" hidden>Confirm passphrase</label>
+      <input id="repeat" type="password" maxlength="256" autocomplete="off" hidden>
+      <button id="open" type="submit">Unlock journal</button>
+    </form>
+    <label class="backup-label" id="restore-label" hidden>Restore an encrypted backup
+      <input id="restore" type="file" accept=".json,application/json">
+    </label>
+    <button id="cancel-restore" type="button" class="quiet" hidden>Cancel backup restore</button>
+  </section>
+  <div id="unlocked" class="workspace" hidden>
+    <aside class="card sidebar">
+      <h2>Your entries</h2>
+      <button type="button" id="new-entry">New entry</button>
+      <div id="entries" class="entries"></div>
+      <nav class="page-turn" aria-label="Turn journal pages"><button id="previous-page" type="button" class="quiet">Older page</button><button id="next-page" type="button" class="quiet">Newer page</button></nav>
+      <details class="profile">
+        <summary>Customize your cover</summary>
+        <form id="profile" autocomplete="off">
+          <label>Display name<input id="nickname" maxlength="40" placeholder="Your nickname"></label>
+          <label>Avatar<select id="avatar"><option value="artist">Artist</option><option value="dreamer">Dreamer</option><option value="explorer">Explorer</option><option value="star">Star</option></select></label>
+          <label>Skin tone<select id="tone"><option value="medium">Medium</option><option value="light">Light</option><option value="medium-light">Medium light</option><option value="medium-dark">Medium dark</option><option value="dark">Dark</option></select></label>
+          <label>Animal companion<select id="animal"><option value="cat">Cat</option><option value="fox">Fox</option><option value="bunny">Bunny</option><option value="owl">Owl</option><option value="butterfly">Butterfly</option></select></label>
+          <label>Cover style<select id="style"><option value="violet">Glitter Violet</option><option value="cherry">Cherry Pop</option><option value="mint">Mint Arcade</option></select></label>
+          <button type="submit" class="quiet">Save cover</button>
+        </form>
+      </details>
+    </aside>
+    <section class="card paper" id="paper" aria-labelledby="entry-heading">
+      <div class="binding" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="profile-display">
+        <span id="profile-icons" aria-hidden="true"></span><p id="profile-name"></p>
+      </div>
+      <h2 id="entry-heading">Your journal page</h2>
+      <time class="page-date" id="page-date"></time>
+      <form id="entry" autocomplete="off">
+        <div class="entry-fields">
+          <label>Entry title<input id="entry-title" maxlength="100" required></label>
+          <label>Mood<select id="mood"><option value="">Choose a mood</option><option>Hopeful</option><option>Calm</option><option>Restless</option><option>Grateful</option><option>Creative</option><option>Heavy</option></select></label>
+        </div>
+        <label for="entry-body">What’s on your mind?</label>
+        <textarea id="entry-body" maxlength="20000" rows="12"></textarea>
+        <div class="entry-actions">
+          <button type="submit">Save entry</button>
+          <button type="button" id="delete-entry" class="quiet" hidden>Delete entry</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>
