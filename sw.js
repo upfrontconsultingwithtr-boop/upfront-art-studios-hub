@@ -1,12 +1,29 @@
-const CACHE='upfront-hub-private-v2';
+const CACHE='upfront-hub-neon-entry-v1';
 const PREFIX='upfront-hub-';
-const ASSETS=['./','./index.html','./command-hub.html','./hub.webmanifest','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+const ASSETS=['/','/index.html','/command-hub.html','/hub.webmanifest','/manifest.webmanifest','/icon-192.png','/icon-512.png','/assets/upfront-art-studio-neon.png'];
+const FALLBACK_PAGES=new Map([['/','/index.html'],['/index.html','/index.html'],['/command-hub.html','/command-hub.html']]);
+self.addEventListener('install',event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',event=>{
+ event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+});
 self.addEventListener('fetch',event=>{
- const req=event.request;if(req.method!=='GET')return;
- const url=new URL(req.url);if(url.origin!==self.location.origin)return;
- // The hub worker is registered at / but must not intercept the studio's /studio/ routes.
- if(url.pathname.includes('/studio/'))return;
- event.respondWith(fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(req,copy));}return response;}).catch(()=>caches.match(req).then(hit=>hit||(req.mode==='navigate'?caches.match(url.pathname.endsWith('/command-hub.html')?'./command-hub.html':'./index.html'):Response.error()))));
+ const request=event.request;
+ if(request.method!=='GET')return;
+ const url=new URL(request.url);
+ if(url.origin!==self.location.origin||!ASSETS.includes(url.pathname))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  try{
+   const response=await fetch(request);
+   if(response.ok){
+    try{await cache.put(url.pathname,response.clone());}catch{}
+   }
+   return response;
+  }catch{
+   const fallback=request.mode==='navigate'?FALLBACK_PAGES.get(url.pathname):url.pathname;
+   return (fallback&&await cache.match(fallback))||Response.error();
+  }
+ })());
 });
