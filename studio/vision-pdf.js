@@ -67,7 +67,6 @@ async function downloadVisionPdf(board) {
    ctx.strokeRect(x, y, width, height);
    if (card.kind === 'photo') {
      const photo = new Image();
-     if(card.remote){photo.crossOrigin='anonymous';photo.referrerPolicy='no-referrer';}
      photo.src = card.value;
      await photo.decode();
      const scale = Math.min((width - 20) / photo.naturalWidth, (height - 20) / photo.naturalHeight);
