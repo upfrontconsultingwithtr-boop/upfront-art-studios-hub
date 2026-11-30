@@ -111,3 +111,8 @@
 #vision-photo-credits summary{cursor:pointer}
 #vision-credits-list{padding-left:1.2rem}
 #vision-credits-list a{color:#ceebff}
+
+.vision-edit-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:1rem 0; }
+.vision-edit-bar button { min-height:44px; }
+.vision-edit-bar button:disabled { opacity:.6; cursor:default; }
+.vision-edit-bar p { margin:0 0 0 .35rem; }
