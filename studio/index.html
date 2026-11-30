@@ -87,6 +87,10 @@
 
   <section id="studio" class="view">
     <div class="section-head"><div><div class="eyebrow">FREE PLAY</div><h2>Your canvas, your rules</h2></div><span class="pill">No scores</span></div>
+    <aside class="creative-brief" id="creativeBrief" hidden>
+      <div><strong id="briefTitle"></strong><p id="briefText"></p></div>
+      <button id="briefReturn" class="secondary" type="button">Back to lesson</button>
+    </aside>
     <div class="toolbar">
       <label>Color <input id="ink" type="color" value="#28223d"></label>
       <label>Size <input id="size" type="range" min="1" max="28" value="5"></label>
@@ -118,28 +122,24 @@
       <button type="button" class="secondary color-design" data-design="star">✦ Starburst</button>
       <button type="button" class="secondary color-design" data-design="gem">◇ Crystal</button>
     </div><div class="palette" id="palette"></div>
-    <div class="color-art" id="colorArt" aria-label="Color by number picture">
-      <button class="region r1" data-number="1" aria-label="Region 1"></button>
-      <button class="region r2" data-number="2" aria-label="Region 2"></button>
-      <button class="region r3" data-number="3" aria-label="Region 3"></button>
-      <button class="region r4" data-number="4" aria-label="Region 4"></button>
-      <button class="region r5" data-number="5" aria-label="Region 5"></button>
-      <button class="region r6" data-number="6" aria-label="Region 6"></button>
-      <div class="art-center">✿</div>
+    <div class="color-workspace">
+      <svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg>
+      <div class="color-finish" id="colorFinish" hidden><strong>Picture complete</strong><p>Keep your finished artwork or try another design.</p><button id="exportColor" class="primary" type="button">Download artwork</button></div>
     </div>
-    <p id="colorMessage" class="note" aria-live="polite">Select a color number to begin.</p>
-    <button id="resetColor" class="secondary">Reset picture</button>
+    <progress id="colorProgress" max="6" value="0" aria-label="Coloring progress"></progress>
+    <p id="colorMessage" class="note" aria-live="polite"></p>
+    <button id="resetColor" class="secondary" type="button">Reset picture</button>
   </section>
 
   <section id="activities" class="view">
     <div class="eyebrow">CREATIVE PLAY FOR GROWN-UPS</div><h2>Pick a prompt. Follow the fun.</h2>
     <div id="activityGrid" class="activity-grid"></div>
-    <div class="prompt-box"><div class="eyebrow">YOUR RANDOM PROMPT</div><p id="randomPrompt">Draw a place where you feel completely at ease.</p><button id="newPrompt" class="secondary">Give me another prompt</button></div>
+    <div class="prompt-box"><div class="eyebrow">YOUR RANDOM PROMPT</div><p id="randomPrompt">Draw a place where you feel completely at ease.</p><button id="newPrompt" class="secondary">Give me another prompt</button> <button id="usePrompt" class="primary" type="button">Open prompt on canvas</button></div>
   </section>
 
   <section id="write" class="view">
     <div class="eyebrow">STORY LAB</div><h2>Words have their own magic.</h2><p class="muted">Create a podcast episode or begin your next book. Drafts save automatically in this browser.</p>
-    <div class="writing-layout"><div class="writing-sidebar"><label for="writingMode">Creative path</label><select id="writingMode"><option value="podcast">🎙 Podcast studio</option><option value="book">📖 Book studio</option></select><div id="writingGuide" class="writing-guide"></div><button id="insertTemplate" class="secondary">Insert starter outline</button><button id="downloadWriting" class="secondary">Export .txt</button></div><div class="writing-editor"><label for="writingTitle">Project title</label><input id="writingTitle" placeholder="Give your idea a name"><label for="writingText">Your creative draft</label><textarea id="writingText" rows="17" placeholder="Every great story starts somewhere..."></textarea><p id="writingStatus" class="note" aria-live="polite">Your writing stays on this device.</p></div></div>
+    <div class="writing-layout"><div class="writing-sidebar"><label for="writingMode">Creative path</label><select id="writingMode"><option value="podcast">🎙 Podcast studio</option><option value="book">📖 Book studio</option></select><div id="writingGuide" class="writing-guide"></div><button id="insertTemplate" class="secondary">Insert starter outline</button><button id="downloadWriting" class="secondary">Export .txt</button></div><div class="writing-editor"><label for="writingTitle">Project title</label><input id="writingTitle" placeholder="Give your idea a name"><label for="writingText">Your creative draft</label><textarea id="writingText" rows="17" placeholder="Every great story starts somewhere..."></textarea><p id="writingMeasure" class="note"></p><p id="writingStatus" class="note" aria-live="polite">Your writing stays on this device.</p></div></div>
   </section>
   <section id="gallery" class="view"><div class="eyebrow">MY ART GALLERY</div><h2>Your imagination, on display.</h2><p class="muted">Your saved sketches and drawings live here on this device. Select an image to export it.</p><div id="galleryGrid" class="gallery gallery-large"></div>
     <div class="studio-backup"><h3>Keep your creativity safe</h3><p class="muted">Back up your lessons, saved art, writing, coloring, and vision boards. Your data is private to this browser until you export it.</p>
