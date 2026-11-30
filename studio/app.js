@@ -45,14 +45,17 @@ function updateStats(){
  const remaining=$("#homeLessonsRemaining");if(remaining)remaining.textContent=count===60?"All 60 lessons complete!":(60-count)+" lessons await you!";
 }
 function showView(id){ $$(".view").forEach(v=>v.classList.toggle("active",v.id===id)); $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"}); }
-$$("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$$("[data-view]").forEach(b=>b.addEventListener("click",()=>{
+ if(b.dataset.view==="studio")$("#creativeBrief").hidden=true;
+ showView(b.dataset.view);
+}));
 function renderLevels(){
  $("#levels").innerHTML=lessonNames.map((n,i)=>`<button class="level ${i===selectedLevel?'selected':''}" data-level="${i}"><span class="num">${i+1}</span><span><b>${n}</b><small>${completed.filter(x=>Math.floor(x/6)===i).length} of 6 lessons complete</small></span></button>`).join("");
  $$(".level").forEach(b=>b.onclick=()=>{selectedLevel=+b.dataset.level;renderLevels();renderLesson();});
 }
 function renderLesson(){const n=lessonNames[selectedLevel];$("#lessonPanel").innerHTML=`<div class="eyebrow">LEVEL ${selectedLevel+1} · LESSON ${selectedLesson+1} OF 6</div><h3>${n}</h3><p>${lessonDescriptions[selectedLevel]}</p><p class="muted">Try this prompt in Free Play, then come back when you're ready.</p><button class="primary" id="completeLesson">Mark lesson complete</button>`;$("#completeLesson").onclick=()=>{let id=selectedLevel*6+selectedLesson;if(!completed.includes(id))completed.push(id);localStorage.setItem("luminaryCompleted",JSON.stringify(completed));updateStats();renderLevels();selectedLesson=(selectedLesson+1)%6;renderLesson();};}
 renderLevels();renderLesson();updateStats();
-$("#activityGrid").innerHTML=activities.map(([a,b])=>`<article class="activity"><b>${a}</b><small>${b}</small></article>`).join("");
+$("#activityGrid").innerHTML=activities.map(([a,b],i)=>`<article class="activity"><b>${a}</b><small>${b}</small><button class="secondary" type="button" data-prompt="${i}">Open on canvas</button></article>`).join("");
 const prompts=["Draw a place where you feel completely at ease.","Invent a flower that blooms only at night.","Turn your initials into an abstract pattern.","Sketch an object as if it were a tiny planet.","Draw your favorite sound without using words.","Create a creature from three geometric shapes.","Illustrate a moment you wish you could bottle.","Design a cozy reading nook in an impossible place."];
 $("#newPrompt").onclick=()=>$("#randomPrompt").textContent=prompts[Math.floor(Math.random()*prompts.length)];
 
@@ -71,13 +74,6 @@ $("#clear").onclick=()=>{snapshot();ctx.clearRect(0,0,canvas.width,canvas.height
 $("#save").onclick=()=>{const data=canvas.toDataURL("image/png");let saved=JSON.parse(localStorage.getItem("luminaryDrawings")||"[]");saved.unshift(data);saved=saved.slice(0,8);localStorage.setItem("luminaryDrawings",JSON.stringify(saved));renderGallery();};
 function renderGallery(){$("#savedGallery").innerHTML=JSON.parse(localStorage.getItem("luminaryDrawings")||"[]").map((d,i)=>`<img src="${d}" alt="Saved drawing ${i+1}" title="Saved drawing ${i+1}">`).join("");}renderGallery();
 
-// Color-by-number mini activity
-const colors=["#f2c66d","#d889a7","#8db7a1","#8e9ed2","#e9a36f","#b8a0d5"];let chosen=0;
-$("#palette").innerHTML=colors.map((c,i)=>`<button class="swatch ${i===0?'active':''}" style="background:${c}" data-color="${i}" aria-label="Color ${i+1}">${i+1}</button>`).join("");
-$$(".swatch").forEach(b=>b.onclick=()=>{chosen=+b.dataset.color;$$(".swatch").forEach(x=>x.classList.toggle("active",x===b));});
-$$(".region").forEach(b=>b.onclick=()=>{let n=+b.dataset.number;if(n-1===chosen){b.style.background=colors[chosen];b.dataset.done="1";$("#colorMessage").textContent="Lovely! Keep going — color "+(chosen+1)+" matched.";if($$(".region[data-done='1']").length===6)$("#colorMessage").textContent="You did it! Your little flower is complete."; }else $("#colorMessage").textContent="Try color "+n+" for this region, or choose another number.";});
-$("#resetColor").onclick=()=>{$$(".region").forEach(b=>{b.style.background="transparent";delete b.dataset.done;});$("#colorMessage").textContent="Picture reset. Choose a number to begin.";};
-
 // Install prompt for supported browsers
 let installEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("#installBtn").hidden=false;});
 $("#installBtn").onclick=async()=>{if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;$("#installBtn").hidden=true;}};
@@ -85,7 +81,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigato
 
 // Home toolkit shortcuts launch real drawing tools instead of decorative buttons.
 $$('[data-tool]').forEach(button=>button.addEventListener('click',()=>{
- const tool=button.dataset.tool;showView('studio');
+ const tool=button.dataset.tool;$('#creativeBrief').hidden=true;showView('studio');
  if(tool==='eraser' && !erasing)$('#eraser').click();
  if(tool==='pen' && erasing)$('#eraser').click();
  if(tool==='brush'){$('#brushStyle').value='marker';if(erasing)$('#eraser').click();}
@@ -97,7 +93,21 @@ $$('[data-tool]').forEach(button=>button.addEventListener('click',()=>{
 
 // Connected creative widgets: each opens a usable studio or guided path.
 const widgetPaths={sketch:{view:'learn',level:0},draw:{view:'learn',level:1},paint:{view:'learn',level:3},podcast:{view:'write',mode:'podcast'},book:{view:'write',mode:'book'}};
-$$('[data-widget]').forEach(button=>button.addEventListener('click',()=>{const w=widgetPaths[button.dataset.widget];if(w.level!==undefined){selectedLevel=w.level;selectedLesson=0;renderLevels();renderLesson();}if(w.mode){$('#writingMode').value=w.mode;loadWriting();}showView(w.view);}));
+function openActivity(key){const w=Object.hasOwn(widgetPaths,key)?widgetPaths[key]:null;if(!w)return false;if(w.level!==undefined){selectedLevel=w.level;selectedLesson=0;renderLevels();renderLesson();}if(w.mode){$('#writingMode').value=w.mode;loadWriting();}showView(w.view);return true;}
+$$('[data-widget]').forEach(button=>button.addEventListener('click',()=>openActivity(button.dataset.widget)));
+function showCreativeBrief(title,text,returnView){
+ $('#briefTitle').textContent=title;
+ $('#briefText').textContent=text;
+ $('#briefReturn').textContent=returnView==='learn'?'Back to lesson':'Back to activities';
+ $('#briefReturn').onclick=()=>showView(returnView);
+ $('#creativeBrief').hidden=false;
+ showView('studio');
+}
+$$('[data-prompt]').forEach(button=>button.onclick=()=>{
+ const [title,text]=activities[Number(button.dataset.prompt)];
+ showCreativeBrief(title,text,'activities');
+});
+$('#usePrompt').onclick=()=>showCreativeBrief('Your creative prompt',$('#randomPrompt').textContent,'activities');
 // Six genuinely selectable lessons in every level, with unique practice goals.
 const lessonCurriculum = [
  {
@@ -413,7 +423,13 @@ renderLesson=function(){
    localStorage.setItem('luminaryCompleted', JSON.stringify(completed));
    updateStats();
    renderLevels();
-   selectedLesson = (selectedLesson + 1) % 6;
+   if (selectedLesson < 5) {
+     selectedLesson++;
+   } else if (selectedLevel < lessonNames.length - 1) {
+     selectedLevel++;
+     selectedLesson = 0;
+     renderLevels();
+   }
    renderLesson();
    if (!wasComplete && completed.length === lessonCurriculum.length) {
      openAwardCeremony();
@@ -433,8 +449,14 @@ function renderFullGallery(){let saved=[];try{saved=JSON.parse(localStorage.getI
 // Separate local drafts for book and podcast modes.
 const writingGuides={podcast:['1. Define your listener and big idea','2. Write an irresistible opening hook','3. Plan three talking points','4. Add stories, questions, or interview cues','5. Finish with a clear closing'],book:['1. Choose your genre and central idea','2. Meet your main character or narrator','3. Describe the setting and stakes','4. Outline a beginning, middle, and end','5. Draft your opening scene']};
 const writingTemplates={podcast:'EPISODE TITLE: \n\nOPENING HOOK\nWelcome to...\n\nINTRODUCTION\nToday we are exploring...\n\nSEGMENT 1\n\nSEGMENT 2\n\nSEGMENT 3\n\nCLOSING\nThank you for listening...\n',book:'WORKING TITLE: \n\nPREMISE\nThis is a story about...\n\nMAIN CHARACTERS\n\nSETTING\n\nCHAPTER OUTLINE\nChapter 1:\nChapter 2:\nChapter 3:\n\nOPENING SCENE\n'};
-function loadWriting(){const mode=$('#writingMode').value;$('#writingGuide').innerHTML='<b>Your creative roadmap</b>'+writingGuides[mode].map(x=>`<p>${x}</p>`).join('');$('#writingTitle').value=localStorage.getItem('luminary-'+mode+'-title')||'';$('#writingText').value=localStorage.getItem('luminary-'+mode+'-text')||'';$('#writingStatus').textContent='Auto-saved locally · '+(mode==='podcast'?'Podcast studio':'Book studio');}
-function saveWriting(){const mode=$('#writingMode').value;try{localStorage.setItem('luminary-'+mode+'-title',$('#writingTitle').value);localStorage.setItem('luminary-'+mode+'-text',$('#writingText').value);$('#writingStatus').textContent='Saved on this device ✓';}catch(e){$('#writingStatus').textContent='Local storage full — please export your draft.';}}
+function updateWritingMeasure(){
+ const words=$('#writingText').value.trim().split(/\s+/).filter(Boolean).length;
+ const seconds=Math.round(words*60/140);
+ $('#writingMeasure').textContent=words+' '+(words===1?'word':'words')+
+  ($('#writingMode').value==='podcast'&&words?' · About '+Math.floor(seconds/60)+'m '+seconds%60+'s spoken':'');
+}
+function loadWriting(){const mode=$('#writingMode').value;$('#writingGuide').innerHTML='<b>Your creative roadmap</b>'+writingGuides[mode].map(x=>`<p>${x}</p>`).join('');$('#writingTitle').value=localStorage.getItem('luminary-'+mode+'-title')||'';$('#writingText').value=localStorage.getItem('luminary-'+mode+'-text')||'';$('#writingStatus').textContent='Auto-saved locally · '+(mode==='podcast'?'Podcast studio':'Book studio');updateWritingMeasure();}
+function saveWriting(){updateWritingMeasure();const mode=$('#writingMode').value;try{localStorage.setItem('luminary-'+mode+'-title',$('#writingTitle').value);localStorage.setItem('luminary-'+mode+'-text',$('#writingText').value);$('#writingStatus').textContent='Saved on this device ✓';}catch(e){$('#writingStatus').textContent='Local storage full — please export your draft.';}}
 $('#writingMode').onchange=loadWriting;$('#writingTitle').oninput=saveWriting;$('#writingText').oninput=saveWriting;
 $('#insertTemplate').onclick=()=>{if($('#writingText').value.trim()&&!confirm('Replace your current draft with a starter outline?'))return;$('#writingText').value=writingTemplates[$('#writingMode').value];saveWriting();notify('Starter outline added');};
 $('#downloadWriting').onclick=()=>{const mode=$('#writingMode').value;const blob=new Blob([$('#writingTitle').value+'\n\n'+$('#writingText').value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`upfront-art-${mode}-draft.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};loadWriting();
@@ -557,7 +579,8 @@ const originalRenderLesson=renderLesson;
 renderLesson=function(){originalRenderLesson();const b=document.getElementById('practiceLesson');if(b)b.onclick=()=>{
  const guide=['lines','shapes','none','none','shapes','flower','face','perspective','none','none'][selectedLevel];
  document.getElementById('guideSelect').value=guide;
- renderGuide();showView('studio');
+ const lesson=lessonCurriculum[selectedLevel*6+selectedLesson];
+ renderGuide();showCreativeBrief(lesson.title,lesson.exercise,'learn');
 };};
 renderLesson();
 
@@ -598,19 +621,92 @@ $('#clear').addEventListener('click',saveCanvasDraft);$('#undo').addEventListene
 requestAnimationFrame(()=>requestAnimationFrame(loadCanvasDraft));
 new ResizeObserver(()=>{if(!draftLoaded&&canvas.getBoundingClientRect().width>10)loadCanvasDraft();}).observe(canvas);
 
-// V6: three original six-region designs with independent saved progress.
 const COLOR_KEY='upfront-art-color-v6';
-const designSymbols={flower:'✿',star:'✦',gem:'◇'};
-let design='flower';
-function colorState(){try{return JSON.parse(localStorage.getItem(COLOR_KEY)||'{}')}catch(e){return {}}}
-function paintDesign(){const all=colorState(),done=all[design]||[];$('#colorArt').dataset.design=design;$('#colorArt .art-center').textContent=designSymbols[design];
- $$('.region').forEach(b=>{const idx=Number(b.dataset.number);if(done.includes(idx)){b.style.background=colors[idx-1];b.dataset.done='1';}else{b.style.background='transparent';delete b.dataset.done;}});
- $$('.color-design').forEach(b=>b.classList.toggle('selected',b.dataset.design===design));
- $('#colorMessage').textContent=done.length===6?'Picture complete! Choose another design or reset.':`${done.length} of 6 regions complete in ${design}.`;
+const colorDesigns={
+ flower:{title:'Moonflower',shape:'M240 207 C172 171 201 103 240 57 C279 103 308 171 240 207Z',label:139,center:'<circle cx="240" cy="240" r="32" fill="#ffe29d"/>'},
+ star:{title:'Starburst',shape:'M240 215 L184 149 L240 49 L296 149 Z',label:140,center:'<circle cx="240" cy="240" r="21" fill="#fff0a6"/>'},
+ gem:{title:'Crystal',shape:'M240 236 L166 107 L240 57 L314 107 Z',label:126,center:'<circle cx="240" cy="240" r="8" fill="#fff0d5"/>'}
+};
+const colors=['#ffb463','#fd80c1','#a996ff','#79bcff','#74ebdc','#ffe492'];
+const art=$('#colorArt');
+let design='flower', chosen=1;
+let coloring;
+try{coloring=JSON.parse(localStorage.getItem(COLOR_KEY)||'{}')||{};}catch{coloring={};}
+function filledRegions(){
+ return new Set(Array.isArray(coloring[design])?coloring[design].filter(n=>Number.isInteger(n)&&n>=1&&n<=6):[]);
 }
-$$('.color-design').forEach(b=>b.addEventListener('click',()=>{design=b.dataset.design;paintDesign();}));
-$$('.region').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.done!=='1')return;const all=colorState();all[design]=[...new Set([...(all[design]||[]),Number(b.dataset.number)])];try{localStorage.setItem(COLOR_KEY,JSON.stringify(all));}catch(e){};}));
-$('#resetColor').addEventListener('click',()=>{const all=colorState();all[design]=[];try{localStorage.setItem(COLOR_KEY,JSON.stringify(all));}catch(e){};paintDesign();});
+function saveColoring(done){
+ coloring[design]=[...done];
+ try{localStorage.setItem(COLOR_KEY,JSON.stringify(coloring));return true;}catch{return false;}
+}
+function paintDesign(){
+ const spec=colorDesigns[design],done=filledRegions();
+ art.innerHTML='<rect width="480" height="480" rx="30" fill="#17102e"/>'+
+  '<circle cx="240" cy="240" r="207" fill="none" stroke="#8f74b5" stroke-width="2"/>'+
+  Array.from({length:6},(_,i)=>{
+   const angle=i*60,r=(240-spec.label),n=i+1,filled=done.has(n);
+   const x=240+r*Math.sin(angle*Math.PI/180),y=240-r*Math.cos(angle*Math.PI/180);
+   return '<g data-region="'+n+'" role="button" tabindex="0" aria-label="Region '+n+'" aria-pressed="'+filled+'">'+
+    '<path d="'+spec.shape+'" transform="rotate('+angle+' 240 240)" fill="'+(filled?colors[i]:'#fff4fd')+'" stroke="#3e2859" stroke-width="3"/>'+
+    (filled?'':'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="#38264b" font-family="sans-serif" font-size="22" pointer-events="none">'+n+'</text>')+'</g>';
+  }).join('')+spec.center;
+ art.setAttribute('aria-label',spec.title+' numbered coloring picture');
+ $('#colorProgress').value=done.size;
+ $('#colorFinish').hidden=done.size!==6;
+ $('#colorMessage').textContent=done.size===6?spec.title+' is complete.':done.size+' of 6 regions colored · Choose a number and tap its matching region.';
+ $$('.color-design').forEach(b=>{
+  b.classList.toggle('selected',b.dataset.design===design);
+  b.setAttribute('aria-pressed',String(b.dataset.design===design));
+ });
+}
+$('#palette').innerHTML=colors.map((color,i)=>'<button type="button" class="swatch" style="background:'+color+'" data-color="'+(i+1)+'" aria-label="Select color '+(i+1)+'">'+(i+1)+'</button>').join('');
+function selectColor(number){
+ chosen=number;
+ $$('.swatch').forEach(b=>{
+  const active=Number(b.dataset.color)===chosen;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',String(active));
+ });
+}
+$$('.swatch').forEach(b=>b.onclick=()=>selectColor(Number(b.dataset.color)));
+$$('.color-design').forEach(b=>b.onclick=()=>{design=b.dataset.design;paintDesign();});
+function fillRegion(target,restoreFocus=false){
+ const region=target.closest('[data-region]');
+ if(!region)return;
+ const number=Number(region.dataset.region),done=filledRegions();
+ if(done.has(number))return;
+ if(number!==chosen){
+  $('#colorMessage').textContent='This region uses color '+number+'. Select it from the palette.';
+  return;
+ }
+ done.add(number);
+ const saved=saveColoring(done);
+ paintDesign();
+ if(!saved)$('#colorMessage').textContent+=' Changes are available for this session.';
+ const next=Array.from({length:6},(_,i)=>i+1).find(n=>!done.has(n));
+ if(next)selectColor(next);
+ if(restoreFocus){
+  if(next)art.querySelector('[data-region="'+next+'"]').focus();
+  else $('#exportColor').focus();
+ }
+}
+art.addEventListener('click',event=>fillRegion(event.target));
+art.addEventListener('keydown',event=>{
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();fillRegion(event.target,true);}
+});
+$('#resetColor').onclick=()=>{
+ if(filledRegions().size&&!confirm('Reset the colors in this picture?'))return;
+ saveColoring(new Set());selectColor(1);paintDesign();
+};
+$('#exportColor').onclick=()=>{
+ const image=art.cloneNode(true);
+ image.querySelectorAll('[tabindex]').forEach(node=>node.removeAttribute('tabindex'));
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(image)],{type:'image/svg+xml'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='upfront-'+design+'.svg';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+selectColor(1);
 paintDesign();
 
 // V6: portable, explicit studio backup. Import asks before replacing browser-local data.
@@ -633,4 +729,4 @@ $('#importStudioBackup').addEventListener('change',async e=>{
 });
 
 // Open the selected creative activity from the approved landing-page artwork.
-try { const requestedView = new URLSearchParams(window.location.search).get('view'); if (requestedView && document.getElementById(requestedView) && typeof showView === 'function') { showView(requestedView); } } catch (error) { console.warn('Unable to open requested studio view', error); }
+try { const params = new URLSearchParams(window.location.search); const requestedView = params.get('view'); if (!openActivity(params.get('activity')) && requestedView && document.getElementById(requestedView) && typeof showView === 'function') { showView(requestedView); } } catch (error) { console.warn('Unable to open requested studio view', error); }

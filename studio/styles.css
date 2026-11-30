@@ -251,3 +251,17 @@ main{max-width:1700px;margin-left:112px;padding:0 clamp(16px,2.3vw,42px)}
   #awardCeremony .certificate-stage { padding: 0; }
   #awardCertificate { page: award-certificate; break-inside: avoid; padding: 14mm; }
 }
+
+.creative-brief,.color-finish{padding:16px 20px;border:1px solid #9e72de;border-radius:18px;background:linear-gradient(125deg,#27124c,#102c49);color:#f9edff}
+.creative-brief:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-block:14px}
+.creative-brief p,.color-finish p{margin:.4em 0}
+.color-workspace{display:grid;justify-items:start;gap:12px;margin-block:12px}
+#colorArt{display:block;width:min(100%,480px);height:auto;border-radius:20px;box-shadow:0 0 24px #7a47bd55}
+#colorArt [data-region]{cursor:pointer;outline:none}
+#colorArt [data-region]:is(:hover,:focus-visible) path{stroke:#ba62ff;stroke-width:5}
+#colorArt [aria-pressed="true"] path{transition:fill .22s ease}
+#colorProgress{width:min(100%,480px);accent-color:#d991ff}
+#palette .swatch{color:#1c122d}
+#palette .swatch.active{outline:2px solid #fff;outline-offset:3px}
+.activity button{display:block;margin-top:12px;min-height:44px}
+@media(prefers-reduced-motion:reduce){#colorArt [aria-pressed="true"] path{transition:none}}
