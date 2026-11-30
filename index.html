@@ -76,4 +76,9 @@ footer a{color:#b8faff;text-underline-offset:4px}
 </section>
 </main>
 <footer><a href="/studio/">Open Art Studio</a></footer>
+<script>
+if ('serviceWorker' in navigator) {
+ navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+</script>
 </body></html>

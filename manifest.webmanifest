@@ -1,7 +1,7 @@
 {
   "name": "Upfront Art Studio",
   "short_name": "Upfront Art Studio",
-  "start_url": "./",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#08031c",
   "theme_color": "#15043e",
@@ -17,5 +17,7 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "/",
+  "scope": "/"
 }
