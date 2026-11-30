@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=holograms-1">
-<link rel="stylesheet" href="vision.css?v=collage-1">
+<link rel="stylesheet" href="styles.css?v=scrapbook-1">
+<link rel="stylesheet" href="vision.css?v=scrapbook-1">
 <title>Upfront Art Studio</title>
 </head>
 <body>
@@ -35,6 +35,7 @@
     <button class="tab" data-view="activities"><span aria-hidden="true">⭐</span> Activities</button>
     <button class="tab" data-view="write"><span aria-hidden="true">📖</span> Write &amp; Create</button>
     <button class="tab" data-view="vision"><span aria-hidden="true">✦</span> Vision Boards</button>
+    <button class="tab" data-view="scrapbook"><span aria-hidden="true">✂</span> Scrapbook</button>
     <button class="tab" data-view="gallery"><span aria-hidden="true">💾</span> My Gallery</button>
   </nav>
 
@@ -211,13 +212,14 @@
     </div><p id="galleryEmpty" class="note">No saved art yet. Create something in Free Play and choose “Save to Gallery.”</p></section>
   <section id="vision" class="view" aria-labelledby="vision-heading">
     <div class="vision-intro">
-      <div class="holo-heading"><div><h2 id="vision-heading">Vision Boards</h2><p>Collect what inspires you. Clip it, collage it, and make it yours.</p></div><span class="holo-object holo-vision" aria-hidden="true"><span class="holo-face">✦</span><span class="holo-face holo-back">✦</span></span></div>
+      <div class="holo-heading"><div><h2 id="vision-heading">Vision Boards</h2><p id="vision-intro-copy">Collect what inspires you. Clip it, collage it, and make it yours.</p></div><span class="holo-object holo-vision" aria-hidden="true"><span class="holo-face">✦</span><span class="holo-face holo-back">✦</span></span></div>
       <a class="secondary" href="#vision-examples">Browse finished examples</a>
     </div>
     <div class="vision-controls">
       <label>Saved boards <select id="vision-boards"></select></label>
       <button class="secondary" id="vision-new" type="button">New board</button>
       <label>Board title <input id="vision-title" maxlength="80" placeholder="My next chapter"></label>
+      <label id="scrapbook-date-label" hidden>Memory date <input id="scrapbook-date" type="date"></label>
       <label>Palette <select id="vision-palette"><option value="violet">Violet</option><option value="teal">Teal</option><option value="peach">Peach</option></select></label>
       <button class="primary" id="vision-print" type="button">Print or save as PDF</button>
       <button class="secondary" id="vision-download" type="button">Download PDF</button>
@@ -227,21 +229,24 @@
       <h3 id="vision-shelf-title">Clipping shelf</h3>
       <p>Free to use on your board.</p>
       <div class="vision-library-tabs" aria-label="Browse collage pieces">
-        <button class="secondary" data-vision-category="clip" type="button">Clippings</button>
+        <button class="secondary" data-vision-category="photo-clip" type="button">Photo cutouts</button>
+        <button class="secondary" data-vision-category="clip" type="button">Illustrations</button>
         <button class="secondary" data-vision-category="sticker" type="button">Stickers</button>
         <button class="secondary" data-vision-category="affirmation" type="button">Affirmations</button>
       </div>
       <div id="vision-library" class="vision-library"></div>
+      <details id="vision-photo-credits"><summary>Photo credits</summary><ul id="vision-credits-list"></ul></details>
     </aside>
     <div class="vision-board-area">
     <form id="vision-note-form" class="vision-controls">
-      <label>Goal, quote, or affirmation <input id="vision-note" maxlength="240" required></label>
+      <label><span id="vision-note-label">Goal, quote, or affirmation</span><input id="vision-note" maxlength="240" required></label>
       <button class="secondary">Add note</button>
       <label>Add a photo <input id="vision-image" type="file" accept="image/*"></label>
     </form>
     <p id="vision-status" role="status"></p>
     <article id="vision-sheet" class="vision-sheet" data-palette="violet">
       <h3 id="vision-sheet-title"></h3>
+      <p id="vision-sheet-date" hidden></p>
       <div id="vision-cards"></div>
       <p id="vision-empty">Pick your first clipping, add a personal photo, or write something you want to see every day.</p>
     </article>
@@ -287,8 +292,8 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=creative-rooms-1"></script>
-<script src="vision-pdf.js?v=collage-1"></script>
-<script src="vision.js?v=collage-1"></script>
+<script src="app.js?v=scrapbook-1"></script>
+<script src="vision-pdf.js?v=scrapbook-1"></script>
+<script src="vision.js?v=scrapbook-1"></script>
 </body>
 </html>
