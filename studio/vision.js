@@ -15,9 +15,48 @@
  const makeBoard=()=>({title:scrapbook()?'A day to remember':'My next chapter',palette:scrapbook()?'peach':'violet',cards:[]});
  const sessions=new Map();
  let boards,current,dragged=null;
+ let history, titleEdit;
+ const undo=byId('vision-undo');
+ const redo=byId('vision-redo');
+ function updateHistoryButtons(){
+   undo.disabled=!history.past.length;
+   redo.disabled=!history.future.length;
+ }
+ function snapshot(){
+   return {boards:boards.map(item=>({...item,cards:[...item.cards]})),current};
+ }
+ function remember(){
+   history.past.push(snapshot());
+   if(history.past.length>25)history.past.shift();
+   history.future.length=0;
+   updateHistoryButtons();
+ }
+ function restore(from,to,action){
+   if(!from.length)return;
+   to.push(snapshot());
+   ({boards,current}=from.pop());
+   titleEdit=undefined;
+   render();
+   if(save())status.textContent=action+' · Saved on this device.';
+   updateHistoryButtons();
+ }
+ undo.onclick=()=>restore(history.past,history.future,'Edit undone');
+ redo.onclick=()=>restore(history.future,history.past,'Edit redone');
+ panel.addEventListener('keydown',event=>{
+   if(event.defaultPrevented || event.target.closest('input,textarea,select,[contenteditable]') ||
+      !(event.metaKey||event.ctrlKey) || event.altKey)return;
+   const value=event.key.toLowerCase();
+   const button=value==='z' ? (event.shiftKey?redo:undo) : value==='y'&&!event.shiftKey ? redo : null;
+   if(!button || button.disabled)return;
+   const focused=document.activeElement;
+   event.preventDefault();
+   button.click();
+   if(!document.contains(focused)) byId('vision-note').focus();
+ });
  function loadBoards(){
-   if(sessions.has(mode)){({boards,current}=sessions.get(mode));return;}
+   if(sessions.has(mode)){({boards,current,history}=sessions.get(mode));return;}
    boards=[];
+   history={past:[],future:[]};
    try{
      const saved=JSON.parse(localStorage.getItem(key()));
      if(Array.isArray(saved))boards=saved.filter(item=>item&&typeof item.title==='string'&&Array.isArray(item.cards));
@@ -183,6 +222,7 @@
      }
      const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Remix this '+noun();
      button.onclick=()=>{
+       remember();
        boards.push({title:example.title+' · My remix',palette:example.palette,cards:example.pieces.map(cardFromPiece)});
        current=boards.length-1;render();save();title.focus();
      };
@@ -194,6 +234,7 @@
    try {
      localStorage.setItem(key(), JSON.stringify(boards));
      status.textContent = 'Saved on this device.';
+     return true;
    } catch {
      status.textContent = 'Browser storage is full or unavailable. Print this board to keep a copy.';
    }
@@ -232,6 +273,7 @@
        event.preventDefault();
        const from=dragged.index;dragged=null;
        if(from===index)return;
+       remember();
        const [piece]=cards.splice(from,1);
        cards.splice(index,0,piece);render();save();
      };
@@ -245,6 +287,7 @@
        const target = index + offset;
        button.disabled = target < 0 || target >= cards.length;
        button.onclick = () => {
+         remember();
          const [removed] = cards.splice(index, 1);
          if (offset) cards.splice(target, 0, removed);
          render();
@@ -266,6 +309,7 @@
      status.textContent = 'This '+noun()+' is full. Remove a piece or start a new '+noun()+'.';
      return;
    }
+   remember();
    target.cards.push(card);
    if (target === board()) render();
    save();
@@ -276,18 +320,33 @@
    render();
  };
  byId('vision-new').onclick = () => {
+   remember();
    boards.push(makeBoard());
    current = boards.length - 1;
    render();
    save();
    title.focus();
  };
+ byId('vision-duplicate').onclick=()=>{
+   remember();
+   const source=board();
+   const name=source.title.trim()||'Untitled '+noun();
+   boards.push({...source,title:name.slice(0,73)+' (copy)',cards:[...source.cards]});
+   current=boards.length-1;
+   render();
+   if(save())status.textContent=(scrapbook()?'Page':'Board')+' duplicated · Saved on this device.';
+   title.focus();
+ };
+ title.onblur = () => {titleEdit=undefined;};
  title.oninput = () => {
+   if(board().title===title.value)return;
+   if(titleEdit!==board()){remember();titleEdit=board();}
    board().title = title.value;
    updateHeading();
    save();
  };
  palette.onchange = () => {
+   remember();
    sheet.dataset.palette = board().palette = palette.value;
    save();
  };
@@ -328,6 +387,7 @@
  };
  byId('vision-delete').onclick = () => {
    if (!window.confirm('Delete this '+noun()+' and its pieces?')) return;
+   remember();
    boards.splice(current, 1);
    if (!boards.length) boards.push(makeBoard());
    current = Math.min(current, boards.length - 1);
@@ -354,18 +414,20 @@
    display.hidden=!scrapbook()||!value||Number.isNaN(value.getTime());
    display.textContent=display.hidden?'':new Intl.DateTimeFormat(undefined,{dateStyle:'long'}).format(value);
  }
- memoryDate.onchange=()=>{board().date=memoryDate.value;renderDate();save();};
+ memoryDate.onchange=()=>{remember();board().date=memoryDate.value;renderDate();save();};
  function renderMode(){
    byId('vision-heading').textContent=scrapbook()?'Scrapbook':'Vision Boards';
    byId('vision-intro-copy').textContent=scrapbook()?'Save photos, keepsakes, and little stories on pages of your own.':'Collect what inspires you. Clip it, collage it, and make it yours.';
    byId('vision-new').textContent='New '+noun();
    byId('vision-delete').textContent='Delete this '+noun();
+   byId('vision-duplicate').textContent='Duplicate '+noun();
+   byId('vision-picker-label').textContent='Saved '+noun()+'s';
    byId('scrapbook-date-label').hidden=!scrapbook();
    byId('vision-note-label').textContent=scrapbook()?'Caption or memory':'Goal, quote, or affirmation';
    byId('vision-examples-title').textContent=scrapbook()?'Finished scrapbook pages to remix':'Finished boards to remix';
    byId('vision-empty').textContent=scrapbook()?'Start with a photo, a clipping, or a few words about the moment.':'Pick your first clipping, add a personal photo, or write something you want to see every day.';
    status.textContent='';
-   renderLibrary('photo-clip');renderExamples();render();
+   renderLibrary('photo-clip');renderExamples();render();updateHistoryButtons();
  }
  byId('vision-credits-list').replaceChildren(...photoPieces.map(item=>{
    const entry=document.createElement('li'),link=document.createElement('a');
@@ -376,8 +438,8 @@
  panel.addEventListener('collagemodechange',()=>{
    const next=panel.dataset.collageMode==='scrapbook'?'scrapbook':'vision';
    if(next===mode)return;
-   sessions.set(mode,{boards,current});
-   mode=next;dragged=null;loadBoards();renderMode();
+   sessions.set(mode,{boards,current,history});
+   mode=next;dragged=null;titleEdit=undefined;loadBoards();renderMode();
  });
  renderMode();
 })();

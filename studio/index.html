@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
 <link rel="stylesheet" href="styles.css?v=local-critique-1">
-<link rel="stylesheet" href="vision.css?v=scrapbook-1">
+<link rel="stylesheet" href="vision.css?v=editing-1">
 <title>Upfront Art Studio</title>
 </head>
 <body>
@@ -223,8 +223,9 @@
       <a class="secondary" href="#vision-examples">Browse finished examples</a>
     </div>
     <div class="vision-controls">
-      <label>Saved boards <select id="vision-boards"></select></label>
+      <label><span id="vision-picker-label">Saved boards</span><select id="vision-boards"></select></label>
       <button class="secondary" id="vision-new" type="button">New board</button>
+      <button class="secondary" id="vision-duplicate" type="button">Duplicate board</button>
       <label>Board title <input id="vision-title" maxlength="80" placeholder="My next chapter"></label>
       <label id="scrapbook-date-label" hidden>Memory date <input id="scrapbook-date" type="date"></label>
       <label>Palette <select id="vision-palette"><option value="violet">Violet</option><option value="teal">Teal</option><option value="peach">Peach</option></select></label>
@@ -250,7 +251,11 @@
       <button class="secondary">Add note</button>
       <label>Add a photo <input id="vision-image" type="file" accept="image/*"></label>
     </form>
-    <p id="vision-status" role="status"></p>
+    <div class="vision-edit-bar" role="group" aria-label="Edit history">
+      <button class="secondary" id="vision-undo" type="button" disabled>Undo</button>
+      <button class="secondary" id="vision-redo" type="button" disabled>Redo</button>
+      <p id="vision-status" role="status"></p>
+    </div>
     <article id="vision-sheet" class="vision-sheet" data-palette="violet">
       <h3 id="vision-sheet-title"></h3>
       <p id="vision-sheet-date" hidden></p>
@@ -301,7 +306,7 @@
 </dialog>
 <script src="app.js?v=local-critique-1"></script>
 <script src="vision-pdf.js?v=clippings-1"></script>
-<script src="vision.js?v=clippings-1"></script>
+<script src="vision.js?v=editing-1"></script>
 <script>
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.register('/sw.js').catch(()=>{});
