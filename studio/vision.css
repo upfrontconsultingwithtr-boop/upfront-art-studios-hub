@@ -98,3 +98,16 @@
  #vision-example-grid{grid-template-columns:1fr}
  .vision-library{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#scrapbook-date-label[hidden],#vision-sheet-date[hidden]{display:none}
+#vision-sheet-date{color:var(--vision-accent);margin:-.4rem 0 .7rem;font:italic 1rem Georgia,serif}
+#vision[data-collage-mode=scrapbook] .vision-intro{background:radial-gradient(ellipse at top right,#854c73,#49334e 54%,#202b42);border-color:#edbd9c}
+#vision[data-collage-mode=scrapbook] .vision-sheet{background-image:repeating-linear-gradient(0deg,transparent 0 22px,#9c6c7433 22px 23px)}
+#vision .vision-tile[data-kind=photo-clip],#vision-library[data-category=photo-clip] .vision-piece{position:relative;background:#fff8e9;padding:7px 7px 0;border-radius:4px;border-color:#caa98e;box-shadow:1px 3px 6px #18102248}
+#vision .vision-tile[data-kind=photo-clip]::before,#vision-library[data-category=photo-clip] .vision-piece::before{content:"";position:absolute;z-index:1;top:1px;left:36%;width:30%;height:11px;background:#ffdaa5ba;transform:rotate(-7deg);pointer-events:none}
+#vision .vision-tile[data-kind=photo-clip] img{object-fit:cover}
+#vision-library[data-category=photo-clip] .vision-piece img{border-radius:0}
+#vision-photo-credits{margin-top:12px;font-size:.84rem}
+#vision-photo-credits summary{cursor:pointer}
+#vision-credits-list{padding-left:1.2rem}
+#vision-credits-list a{color:#ceebff}
