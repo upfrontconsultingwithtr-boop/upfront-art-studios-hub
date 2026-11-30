@@ -29,7 +29,7 @@
  const board=()=>boards[current];
  const photoPieces=[["reading-nook",36051516,"A quiet reading corner"],["morning-pages",3819970,"Coffee and morning pages"],["trail",18122642,"Trail to a mountain lake"],["coastal-trip",28896139,"A colorful seaside getaway"],["training",31756484,"Training day"],["breakfast",38935545,"A bright breakfast bowl"],["creative-desk",40312886,"Make space for art"],["sunflowers",712098,"Sunflowers on the table"],["ceramics",37827254,"A working pottery studio"],["book-and-tea",36854135,"An afternoon with a book"]].map(([id,photo,label])=>({
    id,label,kind:'photo-clip',
-   src:'https://images.pexels.com/photos/'+photo+'/pexels-photo-'+photo+'.jpeg?auto=compress&cs=tinysrgb&w=720',
+   src:'clippings/'+photo+'.webp',
    credit:'https://www.pexels.com/photo/'+photo+'/'
  }));
  const library = [
@@ -127,7 +127,7 @@
    if(card.kind==='photo'||(card.kind==='clip'&&item?.kind==='clip')||(card.kind==='photo-clip'&&item?.kind==='photo-clip')){
      const img=document.createElement('img');
      if(card.kind==='clip')img.src=clippingImage(item);
-     else if(card.kind==='photo-clip'){img.loading='lazy';img.referrerPolicy='no-referrer';img.src=item.src;}
+     else if(card.kind==='photo-clip'){img.loading='lazy';img.src=item.src;}
      else if(/^data:image\/jpeg;base64,/.test(card.value))img.src=card.value;
      img.alt=item?.label||'Vision board photo';
      return img;
@@ -145,7 +145,7 @@
    return {...source,cards:source.cards.map(card=>{
      const item=assets.get(card.asset);
      if(card.kind==='clip'&&item?.kind==='clip')return {kind:'photo',value:clippingImage(item)};
-     if(card.kind==='photo-clip'&&item?.kind==='photo-clip')return {kind:'photo',value:item.src,remote:true};
+     if(card.kind==='photo-clip'&&item?.kind==='photo-clip')return {kind:'photo',value:item.src};
      if(card.kind==='sticker'&&item?.kind==='sticker')return {...card,stickerColor:item.bg};
      return card;
    })};
@@ -342,7 +342,7 @@
      await downloadVisionPdf(pdfBoard(board()));
      status.textContent = 'Your PDF is ready.';
    } catch {
-     status.textContent = 'The PDF could not include a photo. Check your connection or use Print to save the displayed page.';
+     status.textContent = 'The PDF could not include a photo. Refresh the page or use Print to save the displayed page.';
    } finally {
      button.disabled = !board().cards.length;
    }

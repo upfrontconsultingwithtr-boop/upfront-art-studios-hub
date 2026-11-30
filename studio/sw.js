@@ -1,6 +1,6 @@
-const CACHE='upfront-art-studios-studio-scrapbook-v1';
+const CACHE='upfront-art-studios-studio-clippings-v1';
 const PREFIX='upfront-art-studios-';
-const ASSETS=['./','./index.html','./styles.css?v=scrapbook-1','./app.js?v=scrapbook-1','./vision.js?v=scrapbook-1','./vision-pdf.js?v=scrapbook-1','./vision.css?v=scrapbook-1','./manifest.webmanifest','./founders.webp','./luminary-portrait.webp','./icon-192.png','./icon-512.png'];
+const ASSETS=['./','./index.html','./styles.css?v=scrapbook-1','./app.js?v=scrapbook-1','./vision.js?v=clippings-1','./vision-pdf.js?v=clippings-1','./vision.css?v=scrapbook-1','./manifest.webmanifest','./founders.webp','./luminary-portrait.webp','./icon-192.png','./icon-512.png','./clippings/18122642.webp','./clippings/28896139.webp','./clippings/31756484.webp','./clippings/36051516.webp','./clippings/36854135.webp','./clippings/37827254.webp','./clippings/3819970.webp','./clippings/38935545.webp','./clippings/40312886.webp','./clippings/712098.webp'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
