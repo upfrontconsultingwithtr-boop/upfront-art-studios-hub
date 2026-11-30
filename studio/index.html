@@ -95,13 +95,24 @@
       <label>Color <input id="ink" type="color" value="#28223d"></label>
       <label>Size <input id="size" type="range" min="1" max="28" value="5"></label>
       <label class="check"><input id="mirror" type="checkbox"> Mirror drawing</label>
-      <label>Brush <select id="brushStyle"><option value="round">Classic</option><option value="glow">Neon glow</option><option value="marker">Marker</option></select></label>
+      <label>Tool <select id="brushStyle"><option value="round">Round pen</option><option value="pencil">Graphite pencil</option><option value="ink">Fine ink liner</option><option value="marker">Alcohol marker</option><option value="highlighter">Highlighter</option><option value="charcoal">Soft charcoal</option><option value="wash">Transparent wash</option><option value="glow">Neon glow</option><option value="calligraphy">Flat calligraphy nib</option></select></label>
       <button id="rainbow" class="secondary">Surprise color ✨</button>
       <button id="eraser" class="secondary">Eraser</button>
+      <label>Eraser tip <select id="eraserStyle"><option value="hard">Hard round</option><option value="precision">Precision</option><option value="soft">Soft fade</option><option value="wide">Wide sweep</option></select></label>
+      <label>Opacity <input id="inkOpacity" type="range" min="5" max="100" value="100"><output id="opacityValue" for="inkOpacity">100%</output></label>
       <button id="undo" class="secondary">Undo</button>
       <button id="clear" class="secondary">Clear</button>
       <button id="save" class="primary">Save to Gallery</button><button id="exportArt" class="secondary">Export PNG</button>
     </div>
+    <details class="artist-tools" open><summary>Palette and lettering</summary>
+      <div class="artist-palette" id="artistPalette" role="group" aria-label="Artist colors"></div>
+      <div class="lettering-tools">
+        <label>Lettering <input id="artText" type="text" maxlength="80" placeholder="Add a title or signature"></label>
+        <label>Font <select id="artFont"><option value="Georgia, serif">Editorial serif</option><option value="system-ui, sans-serif">Modern sans</option><option value="'Courier New', monospace">Typewriter</option><option value="cursive">Script</option><option value="Impact, fantasy">Display</option></select></label>
+        <label>Size <input id="letterSize" type="number" min="8" max="110" value="34"></label>
+        <button id="addLettering" type="button" class="secondary">Stamp at canvas center</button>
+      </div>
+    </details>
     <div class="creative-guides">
       <label for="guideSelect">Practice guide</label>
       <select id="guideSelect"><option value="none">Blank canvas</option><option value="lines">Confident lines</option><option value="shapes">Shapes &amp; forms</option><option value="flower">Botanical flower</option><option value="face">Face proportions</option><option value="perspective">One-point perspective</option></select>
@@ -117,13 +128,14 @@
   <section id="color" class="view">
     <div class="eyebrow">COLOR BY NUMBER</div><h2>A little color, a little calm.</h2>
     <p class="muted">Choose a number, then tap a matching region in the picture.</p>
-    <div class="color-designs" role="group" aria-label="Choose coloring picture">
-      <button type="button" class="secondary color-design selected" data-design="flower">✿ Bloom</button>
-      <button type="button" class="secondary color-design" data-design="star">✦ Starburst</button>
-      <button type="button" class="secondary color-design" data-design="gem">◇ Crystal</button>
-    </div><div class="palette" id="palette"></div>
+    <div class="color-browser">
+      <label>Difficulty <select id="colorDifficulty"><option value="all">All levels</option><option value="0">Beginner</option><option value="1">Easy</option><option value="2">Intermediate</option><option value="3">Advanced</option><option value="4">Expert</option></select></label>
+      <label>Artwork <select id="colorPicture"></select></label>
+      <label class="check"><input type="checkbox" id="colorZoom"> Zoom for fine details</label>
+    </div>
+    <div class="palette" id="palette" role="group" aria-label="Numbered paint colors"></div>
     <div class="color-workspace">
-      <svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg>
+      <div class="color-viewport"><svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg></div>
       <div class="color-finish" id="colorFinish" hidden><strong>Picture complete</strong><p>Keep your finished artwork or try another design.</p><button id="exportColor" class="primary" type="button">Download artwork</button></div>
     </div>
     <progress id="colorProgress" max="6" value="0" aria-label="Coloring progress"></progress>
@@ -139,6 +151,17 @@
 
   <section id="write" class="view">
     <div class="eyebrow">STORY LAB</div><h2>Words have their own magic.</h2><p class="muted">Create a podcast episode or begin your next book. Drafts save automatically in this browser.</p>
+    <section class="story-console" aria-labelledby="storyConsoleTitle">
+      <div class="story-console-head"><div><h3 id="storyConsoleTitle"></h3><p id="storyConsoleHint"></p></div>
+      <button id="rehearseScript" class="primary" type="button">Open rehearsal view</button></div>
+      <div id="storyMap" class="story-map" aria-label="Draft sections"></div>
+      <dialog id="scriptDialog" class="script-dialog" aria-labelledby="scriptTitle">
+        <div class="story-console-head"><h3 id="scriptTitle">Podcast rehearsal</h3><form method="dialog"><button class="secondary">Close</button></form></div>
+        <p id="scriptPrompt" tabindex="0"></p>
+        <button id="scriptScroll" class="primary" type="button" aria-pressed="false">Start auto-scroll</button>
+        <button id="scriptReset" class="secondary" type="button">Back to start</button>
+      </dialog>
+    </section>
     <div class="writing-layout"><div class="writing-sidebar"><label for="writingMode">Creative path</label><select id="writingMode"><option value="podcast">🎙 Podcast studio</option><option value="book">📖 Book studio</option></select><div id="writingGuide" class="writing-guide"></div><button id="insertTemplate" class="secondary">Insert starter outline</button><button id="downloadWriting" class="secondary">Export .txt</button></div><div class="writing-editor"><label for="writingTitle">Project title</label><input id="writingTitle" placeholder="Give your idea a name"><label for="writingText">Your creative draft</label><textarea id="writingText" rows="17" placeholder="Every great story starts somewhere..."></textarea><p id="writingMeasure" class="note"></p><p id="writingStatus" class="note" aria-live="polite">Your writing stays on this device.</p></div></div>
   </section>
   <section id="gallery" class="view"><div class="eyebrow">MY ART GALLERY</div><h2>Your imagination, on display.</h2><p class="muted">Your saved sketches and drawings live here on this device. Select an image to export it.</p><div id="galleryGrid" class="gallery gallery-large"></div>

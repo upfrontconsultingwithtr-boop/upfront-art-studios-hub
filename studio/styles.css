@@ -265,3 +265,28 @@ main{max-width:1700px;margin-left:112px;padding:0 clamp(16px,2.3vw,42px)}
 #palette .swatch.active{outline:2px solid #fff;outline-offset:3px}
 .activity button{display:block;margin-top:12px;min-height:44px}
 @media(prefers-reduced-motion:reduce){#colorArt [aria-pressed="true"] path{transition:none}}
+
+.artist-tools,.story-console,.color-browser{margin-block:14px;padding:clamp(14px,3vw,22px);border:1px solid #9868dc;border-radius:18px;background:linear-gradient(130deg,#2b124a,#112844);color:#fff1ff}
+.artist-tools summary{cursor:pointer;font-weight:750}
+.artist-palette,.lettering-tools,.color-browser,.story-console-head{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.artist-palette,.lettering-tools{margin-top:14px}
+.artist-swatch{width:35px;height:35px;min-width:35px;padding:0;border-radius:50%;border:2px solid #fff8;background:var(--swatch)}
+.artist-swatch[aria-pressed="true"],.artist-swatch:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lettering-tools label,.color-browser label:not(.check){display:grid;gap:5px;max-width:100%}
+.lettering-tools input,.lettering-tools select,.color-browser select{max-width:100%;min-height:42px}
+#letterSize{width:5em}
+#inkOpacity{width:min(115px,34vw)}
+.color-viewport{width:min(100%,720px);overflow:auto;border-radius:20px}
+#colorArt{max-width:none}
+#colorProgress{width:min(100%,720px)}
+.story-console-head{align-items:center;justify-content:space-between}
+.story-console-head h3{margin:0;color:#b5ecff}
+.story-console-head p{margin:.4em 0 0}
+.story-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:9px;margin-top:16px}
+.story-node{display:grid;gap:3px;text-align:left;min-height:91px;background:linear-gradient(135deg,#352068,#142b4f);color:#fff1ff;border:1px solid #a282eb;border-radius:12px;padding:10px}
+.story-node span{font:700 .85rem ui-monospace,monospace;color:#84f0ef}
+.story-node small{color:#dcc6ff}
+.script-dialog{width:min(760px,calc(100% - 24px));padding:clamp(14px,4vw,30px);color:#f9f4ff;background:#13112d;border:1px solid #b879f5;border-radius:20px}
+.script-dialog::backdrop{background:#08051cd9}
+#scriptPrompt{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;height:min(48vh,420px);padding:18px;border:1px solid #66569d;border-radius:12px;background:#0a1028;font:600 clamp(1.2rem,3.7vw,1.8rem)/1.65 system-ui,sans-serif}
+@media(max-width:520px){.artist-swatch{width:44px;height:44px;min-width:44px}.color-browser label:not(.check){flex:1 1 100%}}

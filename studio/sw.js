@@ -1,4 +1,4 @@
-const CACHE='upfront-art-studios-activities-v1';
+const CACHE='upfront-art-studios-artist-v1';
 const PREFIX='upfront-art-studios-';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./vision.js','./vision-pdf.js','./vision.css','./manifest.webmanifest','./founders.webp','./luminary-portrait.webp','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
