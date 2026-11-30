@@ -407,3 +407,11 @@ main .view select:disabled{opacity:.68}
 .ai-critique[hidden]{display:none}
 .ai-critique .note{text-align:left;color:#eee1f7;margin:.55em 0}
 #aiCritiqueOutput{white-space:pre-wrap;overflow-wrap:anywhere;color:#dcfbff;margin:0}
+
+.color-tools { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem; margin:.65rem 0; }
+.color-tools [hidden] { display:none; }
+.color-tools label { display:flex; align-items:center; gap:.5rem; }
+.color-tools button[aria-pressed="true"] { outline:2px solid #f7aadc; outline-offset:2px; }
+
+.sample-certificate { display:inline-block; border:1px solid #9c573b; border-radius:1rem; color:#6e3420; padding:.25rem .8rem; font-weight:700; }
+#awardCeremony [hidden] { display:none !important; }

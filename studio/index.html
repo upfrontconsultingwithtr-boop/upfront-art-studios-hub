@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=local-critique-1">
+<link rel="stylesheet" href="styles.css?v=drawing-color-1">
 <link rel="stylesheet" href="vision.css?v=editing-1">
 <title>Upfront Art Studio</title>
 </head>
@@ -78,6 +78,7 @@
       <h3 id="awardTitle">Master Sketch Artist Award</h3>
       <p id="awardProgress" role="status"></p>
       <button class="secondary" id="openAward" type="button" hidden>View your award</button>
+      <button class="secondary" id="previewAward" type="button">Preview award</button>
     </section>
     <div id="lessonPanel" class="lesson-panel"></div>
     <div class="challenge-workspace">
@@ -124,7 +125,8 @@
       <button id="eraser" class="secondary">Eraser</button>
       <label>Eraser tip <select id="eraserStyle"><option value="hard">Hard round</option><option value="precision">Precision</option><option value="soft">Soft fade</option><option value="wide">Wide sweep</option></select></label>
       <label>Opacity <input id="inkOpacity" type="range" min="5" max="100" value="100"><output id="opacityValue" for="inkOpacity">100%</output></label>
-      <button id="undo" class="secondary">Undo</button>
+      <button id="undo" class="secondary" type="button" disabled>Undo</button>
+      <button id="redo" class="secondary" type="button" disabled>Redo</button>
       <button id="clear" class="secondary">Clear</button>
       <button id="save" class="primary">Save to Gallery</button><button id="exportArt" class="secondary">Export PNG</button>
     </div>
@@ -161,8 +163,9 @@
 
   <section id="color" class="view">
     <div class="eyebrow">COLOR BY NUMBER</div><h2>A little color, a little calm.</h2>
-    <p class="muted">Choose a number, then tap a matching region in the picture.</p>
+    <p class="muted" id="colorInstructions">Choose a number, then tap a matching region in the picture.</p>
     <div class="color-browser">
+      <label>Mode <select id="colorMode"><option value="number">By number</option><option value="free">Free coloring</option></select></label>
       <label class="artwork-search-field">Find artwork <span class="studio-search"><input id="artworkSearch" type="search" placeholder="Search titles or levels…" autocomplete="off"></span></label>
       <label>Difficulty <select id="colorDifficulty"><option value="all">All levels</option><option value="0">Beginner</option><option value="1">Easy</option><option value="2">Intermediate</option><option value="3">Advanced</option><option value="4">Expert</option></select></label>
       <label>Artwork <select id="colorPicture"></select></label>
@@ -170,12 +173,18 @@
     </div>
     <p class="color-results note" id="colorResults" role="status"></p>
     <div class="palette" id="palette" role="group" aria-label="Numbered paint colors"></div>
+    <div class="color-tools">
+      <label id="customColorControl" hidden>Your paint color <input id="customColor" type="color" value="#c681df"></label>
+      <button class="secondary" id="eraseColor" type="button" aria-pressed="false" hidden>Erase a color</button>
+      <button class="secondary" id="undoColor" type="button" hidden>Undo color edit</button>
+    </div>
     <div class="color-workspace">
       <div class="color-viewport"><svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg></div>
-      <div class="color-finish" id="colorFinish" hidden><div class="holo-heading"><strong>Picture complete</strong><span class="holo-object holo-color" aria-hidden="true"><span class="holo-face">◇</span><span class="holo-face holo-back">◇</span></span></div><p>Keep your finished artwork or try another design.</p><button id="exportColor" class="primary" type="button">Download artwork</button></div>
+      <div class="color-finish" id="colorFinish" hidden><div class="holo-heading"><strong>Picture complete</strong><span class="holo-object holo-color" aria-hidden="true"><span class="holo-face">◇</span><span class="holo-face holo-back">◇</span></span></div><p>Download your finished artwork or try another design.</p></div>
     </div>
     <progress id="colorProgress" max="6" value="0" aria-label="Coloring progress"></progress>
     <p id="colorMessage" class="note" aria-live="polite"></p>
+    <button id="exportColor" class="primary" type="button" disabled>Download artwork</button>
     <button id="resetColor" class="secondary" type="button">Reset picture</button>
   </section>
 
@@ -280,13 +289,14 @@
     <div class="award-medal" aria-hidden="true">✦</div>
     <p class="award-kicker">10 levels · 60 lessons</p>
     <h2 id="ceremonyTitle">Master Sketch Artist Award</h2>
-    <p class="award-message">From your first confident line to your final masterpiece, every mark was yours. Take a moment to celebrate the artist you’ve become.</p>
+    <p class="award-message" id="awardMessage">From your first confident line to your final masterpiece, every mark was yours. Take a moment to celebrate the artist you’ve become.</p>
     <button class="primary" id="revealCertificate" type="button">Reveal your certificate</button>
-    <p class="award-note">Earned by you. Free to keep.</p>
+    <p class="award-note" id="awardNote">Earned by you. Free to keep.</p>
   </div>
   <div class="certificate-stage" id="certificateStage" hidden>
     <article id="awardCertificate" class="award-certificate">
       <p class="award-kicker">Upfront Art Studio</p>
+      <p id="sampleCertificate" class="sample-certificate" hidden>Sample certificate</p>
       <div class="certificate-seal" aria-hidden="true">✦</div>
       <p>Certificate of Creative Achievement</p>
       <h2 id="certificateTitle" tabindex="-1">Master Sketch Artist Award</h2>
@@ -295,8 +305,10 @@
       <p>For completing all 10 levels and 60 lessons in the How To Challenge.</p>
     </article>
     <div class="certificate-controls">
-      <label for="certificateName">Name on your certificate (optional)</label>
-      <input id="certificateName" type="text" autocomplete="name" maxlength="80">
+      <div id="certificateNameControl">
+        <label for="certificateName">Name on your certificate (optional)</label>
+        <input id="certificateName" type="text" autocomplete="name" maxlength="80">
+      </div>
       <div class="certificate-actions">
         <button class="primary" id="printCertificate" type="button">Print or save as PDF</button>
         <form method="dialog"><button class="secondary">Done</button></form>
@@ -304,7 +316,7 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=local-critique-1"></script>
+<script src="app.js?v=drawing-color-1"></script>
 <script src="vision-pdf.js?v=clippings-1"></script>
 <script src="vision.js?v=editing-1"></script>
 <script>
