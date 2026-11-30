@@ -41,7 +41,7 @@ function showView(id){
   collage.dispatchEvent(new Event('collagemodechange'));
  }
  const panel=id==='scrapbook'?'vision':id;
- $(".view").forEach(v=>v.classList.toggle("active",v.id===panel)); $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"}); }
+ $$(".view").forEach(v=>v.classList.toggle("active",v.id===panel)); $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"}); }
 $$("[data-view]").forEach(b=>b.addEventListener("click",()=>{
  if(b.dataset.view==="studio")$("#creativeBrief").hidden=true;
  showView(b.dataset.view);
@@ -809,9 +809,9 @@ const artistPalette=[
 $('#artistPalette').innerHTML=artistPalette.map(([name,color])=>'<button type="button" class="artist-swatch" data-ink="'+color+'" aria-label="'+name+'" title="'+name+'" style="--swatch:'+color+'"></button>').join('');
 function showSelectedInk(){
  renderLetterPreview();
- $('.artist-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ink===$('#ink').value)));
+ $$('.artist-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ink===$('#ink').value)));
 }
-$('.artist-swatch').forEach(b=>b.onclick=()=>{
+$$('.artist-swatch').forEach(b=>b.onclick=()=>{
  $('#ink').value=b.dataset.ink;
  if(erasing)$('#eraser').click();
  showSelectedInk();
