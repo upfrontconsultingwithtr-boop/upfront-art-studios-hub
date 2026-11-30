@@ -362,3 +362,12 @@ main{max-width:1700px;margin-left:112px;padding:0 clamp(16px,2.3vw,42px)}
 }
 @media(max-width:520px){.holo-object{width:43px;height:43px}.holo-face{font-size:20px;border-radius:14px}}
 @media print{.holo-object{display:none!important}}
+
+/* Studio surfaces take their cues from physical creative tools. */
+#challengeCanvas{background-color:#fefcf5;background-image:radial-gradient(#38284a10 .65px,transparent .8px);background-size:5px 5px}
+#studio .canvas-wrap{border:6px solid #f6eadb;border-radius:9px;box-shadow:0 8px 30px #1b10397a,0 0 0 1px #b9967c}
+#studio .artist-palette{padding:10px;border-radius:18px;background:linear-gradient(120deg,#eee2d3,#c2a693);box-shadow:inset 1px 2px 5px #5d433e55}
+#color .color-viewport{background:#f5e6d1;padding:5px;border-radius:9px;box-shadow:0 5px 16px #1109248f}
+#writingText{background-color:#fff7eb;color:#302139;background-image:repeating-linear-gradient(0deg,transparent 0 calc(1.65em - 1px),#906c851f calc(1.65em - 1px) 1.65em);line-height:1.65}
+#activities .activity{box-shadow:0 4px 12px #11092378}
+#gallery .gallery-large img{border:5px solid #fff5e5;box-shadow:0 6px 12px #0b051b77}
