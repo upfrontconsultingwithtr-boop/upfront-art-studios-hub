@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=scrapbook-1">
+<link rel="stylesheet" href="styles.css?v=neon-controls-1">
 <link rel="stylesheet" href="vision.css?v=scrapbook-1">
 <title>Upfront Art Studio</title>
 </head>
@@ -158,10 +158,12 @@
     <div class="eyebrow">COLOR BY NUMBER</div><h2>A little color, a little calm.</h2>
     <p class="muted">Choose a number, then tap a matching region in the picture.</p>
     <div class="color-browser">
+      <label class="artwork-search-field">Find artwork <span class="studio-search"><input id="artworkSearch" type="search" placeholder="Search titles or levels…" autocomplete="off"></span></label>
       <label>Difficulty <select id="colorDifficulty"><option value="all">All levels</option><option value="0">Beginner</option><option value="1">Easy</option><option value="2">Intermediate</option><option value="3">Advanced</option><option value="4">Expert</option></select></label>
       <label>Artwork <select id="colorPicture"></select></label>
       <label class="check"><input type="checkbox" id="colorZoom"> Zoom for fine details</label>
     </div>
+    <p class="color-results note" id="colorResults" role="status"></p>
     <div class="palette" id="palette" role="group" aria-label="Numbered paint colors"></div>
     <div class="color-workspace">
       <div class="color-viewport"><svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg></div>
@@ -292,7 +294,7 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=activity-routes-1"></script>
+<script src="app.js?v=neon-controls-1"></script>
 <script src="vision-pdf.js?v=clippings-1"></script>
 <script src="vision.js?v=clippings-1"></script>
 </body>
