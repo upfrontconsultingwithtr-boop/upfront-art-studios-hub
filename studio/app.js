@@ -531,6 +531,9 @@ const writingTemplates={podcast:'EPISODE TITLE: \n\nOPENING HOOK\nWelcome to...\
 function updateStoryConsole(){
  const podcast=$('#writingMode').value==='podcast';
  const draft=$('#writingText').value;
+ $$('[data-writing-path]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.writingPath===$('#writingMode').value)));
+ $('#openManuscript').hidden=podcast;
+ $('#openManuscript').disabled=!draft.trim();
  $('#storyConsoleTitle').textContent=podcast?'Episode Control Room':'Story Constellation';
  $('#storyConsoleHint').textContent=podcast?'Build an episode, then rehearse your script with a scrolling readout.':'Map the pieces of your story and jump straight into each section.';
  $('#rehearseScript').hidden=!podcast;
@@ -570,21 +573,60 @@ function stopScript(){
  scriptTimer=null;scriptScroll.textContent='Start auto-scroll';
  scriptScroll.setAttribute('aria-pressed','false');
 }
+function draftHeading(line){
+ const value=line.trim();
+ return /^#{1,6}\s+/.test(value)||/^(opening hook|introduction|segment \d+|closing|premise|main characters|setting|chapter outline|chapter \d+.*|opening scene|scene \d+.*):?$/i.test(value);
+}
+function renderReadingDraft(container,withCues){
+ const lines=$('#writingText').value.split('\n');
+ const cues=$('#scriptCues');
+ const nodes=[],options=[new Option('Start of script','0')];
+ for(const line of lines){
+  const heading=draftHeading(line),node=document.createElement(heading?'h4':'p');
+  node.textContent=heading?line.trim().replace(/^#+\s*/,''):line;
+  if(!line.trim())node.className='reading-break';
+  if(heading&&withCues){
+   node.dataset.cue=String(options.length);
+   options.push(new Option(node.textContent,String(options.length)));
+  }
+  nodes.push(node);
+ }
+ container.replaceChildren(...nodes);
+ if(withCues)cues.replaceChildren(...options);
+}
 $('#rehearseScript').onclick=()=>{
- scriptPrompt.textContent=$('#writingText').value;
+ renderReadingDraft(scriptPrompt,true);
  scriptDialog.showModal();scriptPrompt.scrollTop=0;scriptPrompt.focus();
 };
-scriptScroll.onclick=()=>{
- if(scriptTimer!==null){stopScript();return;}
+function startScript(){
  scriptScroll.textContent='Pause auto-scroll';
  scriptScroll.setAttribute('aria-pressed','true');
  scriptTimer=setInterval(()=>{
   if(scriptPrompt.scrollTop+scriptPrompt.clientHeight>=scriptPrompt.scrollHeight-1){stopScript();return;}
   scriptPrompt.scrollTop+=1;
- },35);
+ },Number($('#scriptSpeed').value));
+}
+scriptScroll.onclick=()=>{if(scriptTimer!==null)stopScript();else startScript();};
+$('#scriptSpeed').onchange=()=>{if(scriptTimer!==null){stopScript();startScript();}};
+$('#scriptCues').onchange=()=>{
+ stopScript();
+ const cue=scriptPrompt.querySelector('[data-cue="'+$('#scriptCues').value+'"]');
+ scriptPrompt.scrollTop=cue?cue.getBoundingClientRect().top-scriptPrompt.getBoundingClientRect().top+scriptPrompt.scrollTop:0;
+ scriptPrompt.focus();
 };
-$('#scriptReset').onclick=()=>{stopScript();scriptPrompt.scrollTop=0;};
+$('#scriptReset').onclick=()=>{stopScript();scriptPrompt.scrollTop=0;$('#scriptCues').value='0';};
 scriptDialog.addEventListener('close',stopScript);
+$('#openManuscript').onclick=()=>{
+ const page=$('#manuscriptPage'),title=document.createElement('h4');
+ renderReadingDraft(page,false);
+ title.className='manuscript-heading';title.textContent=$('#writingTitle').value.trim()||'Untitled manuscript';
+ page.prepend(title);
+ $('#manuscriptDialog').showModal();page.scrollTop=0;page.focus();
+};
+$$('[data-writing-path]').forEach(button=>button.onclick=()=>{
+ $('#writingMode').value=button.dataset.writingPath;
+ loadWriting();
+});
 function updateWritingMeasure(){
  updateStoryConsole();
  const words=$('#writingText').value.trim().split(/\s+/).filter(Boolean).length;

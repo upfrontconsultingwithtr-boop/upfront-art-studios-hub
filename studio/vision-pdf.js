@@ -56,7 +56,7 @@ async function downloadVisionPdf(board) {
  await Promise.all(cards.map(async (card, index) => {
    const x = 56 + (index % 3) * (width + gap);
    const y = 135 + Math.floor(index / 3) * (height + gap);
-   ctx.fillStyle = '#fff';
+   ctx.fillStyle = card.stickerColor || (card.kind === 'affirmation' ? paper : '#fff');
    ctx.fillRect(x, y, width, height);
    ctx.strokeStyle = accent;
    ctx.lineWidth = 2;
@@ -72,7 +72,7 @@ async function downloadVisionPdf(board) {
      return;
    }
    ctx.fillStyle = '#211433';
-   ctx.font = '29px Georgia, serif';
+   ctx.font = (card.kind === 'sticker' ? 'bold ' : card.kind === 'affirmation' ? 'italic ' : '') + '29px Georgia, serif';
    const rows = [''];
    let row = 0;
    for (const word of card.value.split(/\s+/)) {
