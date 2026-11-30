@@ -110,7 +110,8 @@
         <label>Lettering <input id="artText" type="text" maxlength="80" placeholder="Add a title or signature"></label>
         <label>Font <select id="artFont"><option value="Georgia, serif">Editorial serif</option><option value="system-ui, sans-serif">Modern sans</option><option value="'Courier New', monospace">Typewriter</option><option value="cursive">Script</option><option value="Impact, fantasy">Display</option></select></label>
         <label>Size <input id="letterSize" type="number" min="8" max="110" value="34"></label>
-        <button id="addLettering" type="button" class="secondary">Stamp at canvas center</button>
+        <label>Rotation <input id="letterAngle" type="range" min="-180" max="180" value="0"><output id="letterAngleValue" for="letterAngle">0°</output></label>
+        <button id="addLettering" type="button" class="secondary">Preview lettering</button>
       </div>
     </details>
     <div class="creative-guides">
@@ -120,7 +121,16 @@
       <button id="downloadWithGuide" class="secondary">Export with guide</button>
     </div>
     <p id="guideHint" class="note">Choose a guide to practice tracing or sketching beside the reference. Guides are not included in your saved artwork.</p>
-    <p id="draftStatus" class="note" aria-live="polite">Your canvas draft saves automatically on this device.</p><div class="canvas-wrap"><canvas id="guideCanvas" aria-hidden="true"></canvas><canvas id="drawCanvas" aria-label="Drawing canvas"></canvas></div>
+    <p id="draftStatus" class="note" aria-live="polite">Your canvas draft saves automatically on this device.</p><div class="letter-placement" id="letterPlacement" hidden>
+      <p class="note">Tap the canvas or use the position controls. Apply to add the lettering to your art.</p>
+      <div class="lettering-tools">
+        <label>Horizontal <input id="letterX" type="range" min="0" max="100" step="0.5" value="50"></label>
+        <label>Vertical <input id="letterY" type="range" min="0" max="100" step="0.5" value="50"></label>
+        <button id="applyLettering" class="primary" type="button">Apply lettering</button>
+        <button id="cancelLettering" class="secondary" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="canvas-wrap"><canvas id="guideCanvas" aria-hidden="true"></canvas><canvas id="drawCanvas" aria-label="Drawing canvas"></canvas><canvas id="letterPreview" aria-hidden="true" hidden></canvas></div>
     <p class="note">Use a finger, mouse, or stylus. Pressure-sensitive thickness works on supported styluses and browsers; otherwise the selected brush size is used.</p>
     <div id="savedGallery" class="gallery"></div>
   </section>
@@ -226,7 +236,7 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=atelier-1"></script>
+<script src="app.js?v=lettering-1"></script>
 <script src="vision-pdf.js"></script>
 <script src="vision.js"></script>
 </body>
