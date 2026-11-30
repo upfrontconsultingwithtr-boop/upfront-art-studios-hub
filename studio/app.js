@@ -24,6 +24,7 @@ function loadCompletedLessons() {
  }
 }
 const completed = loadCompletedLessons();
+let lessonWorkspace=null;
 const firstUnfinished = Array.from({length:60},(_,id)=>id).find(id=>!completed.includes(id)) ?? 59;
 let selectedLevel = Math.floor(firstUnfinished/6), selectedLesson = firstUnfinished%6;
 function updateStats(){
@@ -478,7 +479,6 @@ function renderLesson(){
  const id=selectedLevel*6+selectedLesson, item=lessonCurriculum[id];
  const [series,...brief]=atelierBriefs[selectedLevel];
  const subject=brief[selectedLesson],stretch=brief[6];
- const done=completed.includes(id);
  const picker=Array.from({length:6},(_,index)=>{
   const title=lessonCurriculum[selectedLevel*6+index].title;
   return `<button type="button" class="secondary ${index===selectedLesson?'chosen':''}" data-lesson="${index}" aria-pressed="${index===selectedLesson}">${index+1}. ${title}${completed.includes(selectedLevel*6+index)?' ✓':''}</button>`;
@@ -487,32 +487,31 @@ function renderLesson(){
  <div class="lesson-picker" aria-label="Lessons in this level">${picker}</div>
  <div class="lesson-project"><h4>${series}</h4><p><strong>Studio subject</strong> · ${subject}</p><p>${item.exercise}</p><p><strong>Critique your work</strong> · ${item.check}</p></div>
  <details class="lesson-stretch"><summary>Artist challenge</summary><p>${stretch}</p></details>
- <button type="button" class="secondary" id="practiceLesson">Practice on canvas</button>
- <button type="button" class="primary" id="completeLesson" ${done?'disabled':''}>${done?'Completed ✓':'Mark lesson complete'}</button>`;
+`;
  $$('#lessonPanel [data-lesson]').forEach(button=>button.onclick=()=>{
   selectedLesson=Number(button.dataset.lesson);renderLesson();
   $('#lessonPanel [data-lesson="'+selectedLesson+'"]').focus();
  });
- $('#practiceLesson').onclick=()=>{
-  $('#guideSelect').value=['lines','shapes','none','none','shapes','flower','face','perspective','none','none'][selectedLevel];
-  showCreativeBrief(item.title,subject+' · '+item.exercise,'learn');
-  renderGuide();
- };
- $('#completeLesson').onclick=()=>{
-  if(completed.includes(id))return;
+ lessonWorkspace?.open(id,()=>{
+  if(completed.includes(id))return true;
   completed.push(id);
   let saved=true;
   try{localStorage.setItem('luminaryCompleted',JSON.stringify(completed));}catch{saved=false;}
   updateStats();
+  renderLevels();
+  const selectedButton=$('#lessonPanel [data-lesson="'+selectedLesson+'"]');
+  if(selectedButton&&!selectedButton.textContent.endsWith(' ✓'))selectedButton.textContent+=' ✓';
+  if(completed.length===lessonCurriculum.length){$('#completeLesson').textContent='View your award';openAwardCeremony();}
+  return saved;
+ });
+ $('#completeLesson').onclick=()=>{
+  if(!lessonWorkspace?.canAdvance(id))return;
   const next=lessonCurriculum.findIndex((_,index)=>!completed.includes(index)&&index>id);
   const remaining=next<0?lessonCurriculum.findIndex((_,index)=>!completed.includes(index)):next;
-  if(remaining>=0){selectedLevel=Math.floor(remaining/6);selectedLesson=remaining%6;}
-  renderLevels();
-  renderLesson();
-  if(!saved)notify('Lesson complete for this session. Browser storage could not save progress.');
-  else if(remaining>=0)notify('Lesson complete · '+completed.length+' of 60');
-  if(remaining<0)openAwardCeremony();
-  else $('#lessonPanel h3').focus();
+  if(remaining<0){openAwardCeremony();return;}
+  selectedLevel=Math.floor(remaining/6);selectedLesson=remaining%6;
+  renderLevels();renderLesson();
+  $('#lessonPanel h3').focus();
  };
  $('#lessonPanel h3').tabIndex=-1;
 }
@@ -1019,6 +1018,147 @@ $('#importStudioBackup').addEventListener('change',async e=>{
  }catch(err){notify('Backup could not be imported. Check that it is a studio backup JSON file.');}
  finally{e.target.value='';}
 });
+
+
+function createLessonWorkspace(){
+ const paper=$('#challengeCanvas'),ink=paper.getContext('2d');
+ const undo=$('#challengeUndo'),clear=$('#challengeClear');
+ const submit=$('#reviewChallenge'),verdict=$('#challengeVerdict');
+ const next=$('#completeLesson'),critique=$('#challengeCritique');
+ const storageStatus=$('#challengeSaveStatus');
+ const sample=document.createElement('canvas');
+ sample.width=96;sample.height=72;
+ const sampleContext=sample.getContext('2d',{willReadFrequently:true});
+ const drafts=new Map(),history=[];
+ let lessonId=-1, generation=0, pointer=null, lastPoint=null, onSubmit=null, pending=false;
+
+ function capture(){return ink.getImageData(0,0,paper.width,paper.height);}
+ function checkpoint(){
+  history.push(capture());
+  if(history.length>8)history.shift();
+  undo.disabled=false;
+ }
+ function setPending(value){
+  pending=value;
+  submit.disabled=value;clear.disabled=value;
+  undo.disabled=value||!history.length;
+  paper.setAttribute('aria-busy',String(value));
+ }
+ function save(){
+  const id=lessonId, current=generation, png=paper.toDataURL('image/png');
+  drafts.set(id,png);
+  draftStore('readwrite',store=>store.put(png,'lesson-'+id)).then(saved=>{
+   if(generation!==current||drafts.get(id)!==png)return;
+   storageStatus.textContent=saved?'Lesson draft saved on this device.':'Draft kept for this session. Device storage is unavailable.';
+  });
+ }
+ function drawingChanged(){
+  verdict.textContent=completed.includes(lessonId)?'This lesson is already complete. You can submit another study for feedback.':'Ready when you are. Submit your artwork on this screen.';
+  critique.checked=false;
+ }
+ function point(event){
+  const rect=paper.getBoundingClientRect();
+  return {x:(event.clientX-rect.left)*paper.width/rect.width,y:(event.clientY-rect.top)*paper.height/rect.height};
+ }
+ function stroke(from,to,event){
+  const tool=$('#challengeTool').value, pressure=event.pointerType==='pen'&&event.pressure>0?.45+event.pressure*1.35:1;
+  const width=Number($('#challengeSize').value)*pressure*(tool==='pencil'?.65:tool==='eraser'?2:1);
+  ink.save();
+  ink.lineCap='round';ink.lineJoin='round';
+  ink.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';
+  ink.globalAlpha=tool==='marker'?.57:tool==='pencil'?.78:1;
+  ink.strokeStyle=ink.fillStyle=tool==='eraser'?'#000':$('#challengeInk').value;
+  ink.lineWidth=width;
+  ink.beginPath();
+  if(from.x===to.x&&from.y===to.y){
+   ink.arc(to.x,to.y,width/2,0,Math.PI*2);ink.fill();
+  }else{
+   ink.moveTo(from.x,from.y);ink.lineTo(to.x,to.y);ink.stroke();
+  }
+  ink.restore();
+ }
+ paper.addEventListener('pointerdown',event=>{
+  if(pending||pointer!==null||event.button!==0)return;
+  event.preventDefault();paper.setPointerCapture(event.pointerId);
+  pointer=event.pointerId;lastPoint=point(event);checkpoint();
+  stroke(lastPoint,lastPoint,event);drawingChanged();
+ });
+ paper.addEventListener('pointermove',event=>{
+  if(event.pointerId!==pointer)return;
+  const current=point(event);stroke(lastPoint,current,event);lastPoint=current;
+ });
+ function finishStroke(event){
+  if(event.pointerId!==pointer)return;
+  pointer=null;lastPoint=null;save();
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])paper.addEventListener(event,finishStroke);
+ undo.onclick=()=>{
+  if(pending||pointer!==null||!history.length)return;
+  ink.putImageData(history.pop(),0,0);undo.disabled=!history.length;drawingChanged();save();
+ };
+ clear.onclick=()=>{
+  if(pending||pointer!==null)return;
+  checkpoint();ink.clearRect(0,0,paper.width,paper.height);drawingChanged();save();
+ };
+ function evaluate(){
+  sampleContext.clearRect(0,0,96,72);sampleContext.drawImage(paper,0,0,96,72);
+  const {data}=sampleContext.getImageData(0,0,96,72);
+  let marks=0,minX=96,maxX=-1,minY=72,maxY=-1;
+  for(let y=0;y<72;y++)for(let x=0;x<96;x++){
+   const pixel=(y*96+x)*4;
+   const opacity=data[pixel+3]/255;
+   const contrast=opacity*(255-Math.min(data[pixel],data[pixel+1],data[pixel+2]));
+   if(contrast<18)continue;
+   marks++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+  }
+  if(!marks)return 'I couldn’t see any marks against the paper. Draw the lesson subject, or use a darker ink if your marks are too faint, then submit again.';
+  if(marks<10||Math.max(maxX-minX,maxY-minY)<7)return 'I can see a small mark, but not a developed study yet. Extend the drawing or add a second deliberate mark, then submit again.';
+  return '';
+ }
+ submit.onclick=()=>{
+  if(pending||pointer!==null)return;
+  const feedback=evaluate();
+  if(feedback){verdict.textContent=feedback;return;}
+  if(!critique.checked){
+   verdict.textContent='Your marks are visible. Before submitting, compare your study with this check: '+lessonCurriculum[lessonId].check;
+   return;
+  }
+  save();
+  const saved=onSubmit();
+  verdict.textContent=saved?'Submitted and complete. You can move on.':'Submitted for this session. This browser could not save your completion.';
+  next.disabled=false;
+ };
+ return {
+  open(id,submitLesson){
+   if(lessonId===id){onSubmit=submitLesson;return;}
+   const current=++generation;
+   lessonId=id;onSubmit=submitLesson;pointer=null;lastPoint=null;
+   history.length=0;critique.checked=false;
+   const complete=completed.includes(id);
+   next.disabled=!complete;
+   next.textContent=completed.length===lessonCurriculum.length?'View your award':'Continue to next lesson';
+   verdict.textContent=complete?'This lesson is already complete. You can submit another study for feedback.':'Draw on this canvas, then submit your artwork.';
+   storageStatus.textContent='';
+   ink.clearRect(0,0,paper.width,paper.height);setPending(true);
+   const existing=drafts.has(id)?Promise.resolve(drafts.get(id)):draftStore('readonly',store=>store.get('lesson-'+id));
+   existing.then(png=>{
+    if(generation!==current)return;
+    if(!png){setPending(false);return;}
+    const image=new Image();
+    image.onload=()=>{
+     if(generation!==current)return;
+     ink.drawImage(image,0,0,paper.width,paper.height);setPending(false);
+     storageStatus.textContent='Lesson draft restored.';
+    };
+    image.onerror=()=>{if(generation===current)setPending(false);};
+    image.src=png;
+   });
+  },
+  canAdvance(id){return completed.includes(id);}
+ };
+}
+lessonWorkspace=createLessonWorkspace();
+renderLesson();
 
 // Open the selected creative activity from the approved landing-page artwork.
 try { const params = new URLSearchParams(window.location.search); const requestedView = params.get('view'); if (!openActivity(params.get('activity')) && requestedView && document.getElementById(requestedView) && typeof showView === 'function') { showView(requestedView); } } catch (error) { console.warn('Unable to open requested studio view', error); }

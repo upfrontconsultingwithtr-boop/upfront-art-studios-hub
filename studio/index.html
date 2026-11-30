@@ -71,17 +71,35 @@
 
   <section id="learn" class="view">
     <div class="eyebrow">HOW TO CHALLENGE</div><h2>60 original lessons. One masterpiece.</h2>
-    <p class="muted">Choose a lesson with its own objective, exercise and completion check. Practice on the canvas and track your progress at your own pace.</p>
+    <p class="muted">Choose a lesson with its own objective, exercise and completion check. Draw, get feedback, and revise in the lesson studio.</p>
     <label class="lesson-level-label">Choose one of 10 levels <select id="levels"></select></label>
     <section class="award-status" aria-labelledby="awardTitle">
       <h3 id="awardTitle">Master Sketch Artist Award</h3>
       <p id="awardProgress" role="status"></p>
       <button class="secondary" id="openAward" type="button" hidden>View your award</button>
     </section>
-    <div id="lessonPanel" class="lesson-panel">
-      <div class="eyebrow">YOUR FIRST LESSON</div><h3>Confident Lines · Lesson 1</h3>
-      <p>Draw five slow, steady lines. Try changing the length and direction. Notice how your hand feels when you relax your grip.</p>
-      <button class="primary" id="completeLesson">Mark lesson complete</button>
+    <div id="lessonPanel" class="lesson-panel"></div>
+    <div class="challenge-workspace">
+      <section class="challenge-paper" aria-labelledby="challengePaperTitle">
+        <h3 id="challengePaperTitle">Lesson canvas</h3>
+        <div class="challenge-tools">
+          <label>Ink <input id="challengeInk" type="color" value="#281f49"></label>
+          <label>Size <input id="challengeSize" type="range" min="2" max="50" value="9"></label>
+          <label>Tool <select id="challengeTool"><option value="pen">Ink pen</option><option value="pencil">Pencil</option><option value="marker">Marker</option><option value="eraser">Eraser</option></select></label>
+          <button id="challengeUndo" class="secondary" type="button">Undo</button>
+          <button id="challengeClear" class="secondary" type="button">Clear</button>
+        </div>
+        <canvas id="challengeCanvas" width="960" height="720" aria-label="Lesson drawing canvas"></canvas>
+        <p id="challengeSaveStatus" class="note" role="status"></p>
+      </section>
+      <section class="challenge-review" aria-labelledby="challengeReviewTitle">
+        <h3 id="challengeReviewTitle">Studio Coach</h3>
+        <p class="note">Checks whether your marks are visible on the paper and helps you compare your study with the lesson brief. There are no grades.</p>
+        <button id="reviewChallenge" class="primary" type="button">Submit artwork for review</button>
+        <p id="challengeVerdict" role="status">Draw on the lesson canvas, then request a review.</p>
+        <label id="challengeCritiqueLabel"><input id="challengeCritique" type="checkbox"> I checked my artwork against the lesson’s critique.</label>
+        <button id="completeLesson" class="primary" type="button" disabled>Continue to next lesson</button>
+      </section>
     </div>
   </section>
 
@@ -236,7 +254,7 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=lettering-1"></script>
+<script src="app.js?v=lesson-canvas-1"></script>
 <script src="vision-pdf.js"></script>
 <script src="vision.js"></script>
 </body>
