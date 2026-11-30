@@ -34,7 +34,14 @@ function updateStats(){
  const label=$("#homeProgressLabel");if(label)label.textContent=(count===60?10:level)+"/10";
  const remaining=$("#homeLessonsRemaining");if(remaining)remaining.textContent=count===60?"All 60 lessons complete!":(60-count)+" lessons await you!";
 }
-function showView(id){ $$(".view").forEach(v=>v.classList.toggle("active",v.id===id)); $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"}); }
+function showView(id){
+ const collage=$('#vision');
+ if(id==='vision'||id==='scrapbook'){
+  collage.dataset.collageMode=id;
+  collage.dispatchEvent(new Event('collagemodechange'));
+ }
+ const panel=id==='scrapbook'?'vision':id;
+ $(".view").forEach(v=>v.classList.toggle("active",v.id===panel)); $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"}); }
 $$("[data-view]").forEach(b=>b.addEventListener("click",()=>{
  if(b.dataset.view==="studio")$("#creativeBrief").hidden=true;
  showView(b.dataset.view);
@@ -1203,4 +1210,4 @@ lessonWorkspace=createLessonWorkspace();
 renderLesson();
 
 // Open the selected creative activity from the approved landing-page artwork.
-try { const params = new URLSearchParams(window.location.search); const requestedView = params.get('view'); if (!openActivity(params.get('activity')) && requestedView && document.getElementById(requestedView) && typeof showView === 'function') { showView(requestedView); } } catch (error) { console.warn('Unable to open requested studio view', error); }
+try { const params = new URLSearchParams(window.location.search); const requestedView = params.get('view'); if (!openActivity(params.get('activity')) && requestedView && (requestedView==='scrapbook'||document.getElementById(requestedView)) && typeof showView === 'function') { showView(requestedView); } } catch (error) { console.warn('Unable to open requested studio view', error); }
