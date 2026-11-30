@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=drawing-color-1">
+<link rel="stylesheet" href="styles.css?v=visual-examples-1">
 <link rel="stylesheet" href="vision.css?v=editing-1">
 <title>Upfront Art Studio</title>
 </head>
@@ -116,6 +116,7 @@
     <aside class="creative-brief" id="creativeBrief" hidden>
       <div><strong id="briefTitle"></strong><p id="briefText"></p></div>
       <button id="briefReturn" class="secondary" type="button">Back to lesson</button>
+      <details class="prompt-example brief-example" open><summary>See the prompt example</summary><div id="briefExample"></div></details>
     </aside>
     <div class="toolbar">
       <label>Color <input id="ink" type="color" value="#28223d"></label>
@@ -192,7 +193,7 @@
   <section id="activities" class="view">
     <div class="eyebrow">CREATIVE PLAY FOR GROWN-UPS</div><div class="holo-heading"><h2>Pick a prompt. Follow the fun.</h2><span class="holo-object holo-activity" aria-hidden="true"><span class="holo-face">✶</span><span class="holo-face holo-back">✶</span></span></div>
     <div id="activityGrid" class="activity-grid"></div>
-    <div class="prompt-box"><div class="eyebrow">YOUR RANDOM PROMPT</div><p id="randomPrompt">Draw a place where you feel completely at ease.</p><button id="newPrompt" class="secondary">Give me another prompt</button> <button id="usePrompt" class="primary" type="button">Open prompt on canvas</button></div>
+    <div class="prompt-box"><div class="eyebrow">YOUR RANDOM PROMPT</div><p id="randomPrompt">Draw a place where you feel completely at ease.</p><button id="newPrompt" class="secondary">Give me another prompt</button> <button id="usePrompt" class="primary" type="button">Open prompt on canvas</button><details class="prompt-example"><summary>See visual example</summary><div id="randomExample"></div></details></div>
   </section>
 
   <section id="write" class="view">
@@ -220,7 +221,7 @@
         <div class="manuscript-page" id="manuscriptPage" tabindex="0"></div>
       </dialog>
     </section>
-    <div class="writing-layout"><div class="writing-sidebar"><label for="writingMode">Creative path</label><select id="writingMode"><option value="podcast">🎙 Podcast studio</option><option value="book">📖 Book studio</option></select><div id="writingGuide" class="writing-guide"></div><button id="insertTemplate" class="secondary">Insert starter outline</button><button id="downloadWriting" class="secondary">Export .txt</button></div><div class="writing-editor"><label for="writingTitle">Project title</label><input id="writingTitle" placeholder="Give your idea a name"><label for="writingText">Your creative draft</label><textarea id="writingText" rows="17" placeholder="Every great story starts somewhere..."></textarea><p id="writingMeasure" class="note"></p><p id="writingStatus" class="note" aria-live="polite">Your writing stays on this device.</p></div></div>
+    <div class="writing-layout"><div class="writing-sidebar"><label for="writingMode">Creative path</label><select id="writingMode"><option value="podcast">🎙 Podcast studio</option><option value="book">📖 Book studio</option></select><div id="writingGuide" class="writing-guide"></div><details class="prompt-example"><summary>See a worked writing example</summary><div id="writingExample"></div></details><button id="insertTemplate" class="secondary">Insert starter outline</button><button id="downloadWriting" class="secondary">Export .txt</button></div><div class="writing-editor"><label for="writingTitle">Project title</label><input id="writingTitle" placeholder="Give your idea a name"><label for="writingText">Your creative draft</label><textarea id="writingText" rows="17" placeholder="Every great story starts somewhere..."></textarea><p id="writingMeasure" class="note"></p><p id="writingStatus" class="note" aria-live="polite">Your writing stays on this device.</p></div></div>
   </section>
   <section id="gallery" class="view"><div class="eyebrow">MY ART GALLERY</div><h2>Your imagination, on display.</h2><p class="muted">Your saved sketches and drawings live here on this device. Select an image to export it.</p><div id="galleryGrid" class="gallery gallery-large"></div>
     <div class="studio-backup"><h3>Keep your creativity safe</h3><p class="muted">Back up your lessons, saved art, writing, coloring, and vision boards. Your data is private to this browser until you export it.</p>
@@ -317,7 +318,8 @@
     </div>
   </div>
 </dialog>
-<script src="app.js?v=drawing-color-1"></script>
+<script src="examples.js?v=1"></script>
+<script src="app.js?v=visual-examples-1"></script>
 <script src="vision-pdf.js?v=clippings-1"></script>
 <script src="vision.js?v=editing-1"></script>
 <script>

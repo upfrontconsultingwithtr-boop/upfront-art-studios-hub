@@ -58,9 +58,27 @@ $("#levels").onchange=event=>{
  selectedLesson=Array.from({length:6},(_,index)=>index).find(index=>!completed.includes(selectedLevel*6+index))??0;
  renderLesson();
 };
-$("#activityGrid").innerHTML=activities.map(([a,b],i)=>`<article class="activity"><b>${a}</b><small>${b}</small><button class="secondary" type="button" data-prompt="${i}">Open on canvas</button></article>`).join("");
+const examples=window.studioExamples||{
+ activities:[], random:[], lessons:[], subjects:[], challenges:[], draw(){}, write(){}
+};
+$("#activityGrid").innerHTML=activities.map(([a,b],i)=>`<article class="activity"><b>${a}</b><small>${b}</small><details class="prompt-example" data-activity-example="${i}"><summary>See visual example</summary><div></div></details><button class="secondary" type="button" data-prompt="${i}">Open on canvas</button></article>`).join("");
+$$('[data-activity-example]').forEach(details=>details.addEventListener('toggle',()=>{
+ if(!details.open||details.lastElementChild.childElementCount)return;
+ const index=Number(details.dataset.activityExample);
+ examples.draw(details.lastElementChild,examples.activities[index],activities[index][0]);
+}));
 const prompts=["Draw a place where you feel completely at ease.","Invent a flower that blooms only at night.","Turn your initials into an abstract pattern.","Sketch an object as if it were a tiny planet.","Draw your favorite sound without using words.","Create a creature from three geometric shapes.","Illustrate a moment you wish you could bottle.","Design a cozy reading nook in an impossible place."];
-$("#newPrompt").onclick=()=>$("#randomPrompt").textContent=prompts[Math.floor(Math.random()*prompts.length)];
+let randomPromptIndex=0;
+function renderRandomPrompt(){
+ const text=prompts[randomPromptIndex];
+ $('#randomPrompt').textContent=text;
+ examples.draw($('#randomExample'),examples.random[randomPromptIndex],text);
+}
+$('#newPrompt').onclick=()=>{
+ randomPromptIndex=(randomPromptIndex+1+Math.floor(Math.random()*(prompts.length-1)))%prompts.length;
+ renderRandomPrompt();
+};
+renderRandomPrompt();
 
 // Drawing canvas: pointer events support mouse, touch and stylus pressure when available.
 const canvas=$("#drawCanvas"),ctx=canvas.getContext("2d");
@@ -235,7 +253,8 @@ $$('[data-tool]').forEach(button=>button.addEventListener('click',()=>{
 const widgetPaths={sketch:{view:'learn',level:0},draw:{view:'learn',level:1},paint:{view:'learn',level:3},podcast:{view:'write',mode:'podcast'},book:{view:'write',mode:'book'}};
 function openActivity(key){const w=Object.hasOwn(widgetPaths,key)?widgetPaths[key]:null;if(!w)return false;if(w.level!==undefined){selectedLevel=w.level;selectedLesson=0;renderLevels();renderLesson();}if(w.mode){$('#writingMode').value=w.mode;loadWriting();}showView(w.view);return true;}
 $$('[data-widget]').forEach(button=>button.addEventListener('click',()=>openActivity(button.dataset.widget)));
-function showCreativeBrief(title,text,returnView){
+function showCreativeBrief(title,text,returnView,example){
+ examples.draw($('#briefExample'),example,title);
  $('#briefTitle').textContent=title;
  $('#briefText').textContent=text;
  $('#briefReturn').textContent=returnView==='learn'?'Back to lesson':'Back to activities';
@@ -244,10 +263,11 @@ function showCreativeBrief(title,text,returnView){
  showView('studio');
 }
 $$('[data-prompt]').forEach(button=>button.onclick=()=>{
- const [title,text]=activities[Number(button.dataset.prompt)];
- showCreativeBrief(title,text,'activities');
+ const index=Number(button.dataset.prompt);
+ const [title,text]=activities[index];
+ showCreativeBrief(title,text,'activities',examples.activities[index]);
 });
-$('#usePrompt').onclick=()=>showCreativeBrief('Your creative prompt',$('#randomPrompt').textContent,'activities');
+$('#usePrompt').onclick=()=>showCreativeBrief('Your creative prompt',prompts[randomPromptIndex],'activities',examples.random[randomPromptIndex]);
 // Six genuinely selectable lessons in every level, with unique practice goals.
 const lessonCurriculum = [
  {
@@ -574,8 +594,19 @@ function renderLesson(){
  $('#lessonPanel').innerHTML=`<div class="eyebrow">Level ${selectedLevel+1} · Lesson ${selectedLesson+1} of 6</div><h3>${item.title}</h3>
  <div class="lesson-picker" aria-label="Lessons in this level">${picker}</div>
  <div class="lesson-project"><h4>${series}</h4><p><strong>Studio subject</strong> · ${subject}</p><p>${item.exercise}</p><p><strong>Critique your work</strong> · ${item.check}</p></div>
- <details class="lesson-stretch"><summary>Artist challenge</summary><p>${stretch}</p></details>
+ <details class="prompt-example" open><summary>See the lesson example</summary><div id="lessonExample"></div></details>
+ <details class="prompt-example" id="subjectDetails"><summary>See the studio subject example</summary><div id="subjectExample"></div></details>
+ <details class="lesson-stretch prompt-example" id="challengeDetails"><summary>Artist challenge</summary><p>${stretch}</p><div id="challengeExample"></div></details>
 `;
+ examples.draw($('#lessonExample'),examples.lessons[id],item.title);
+ for(const [detailsId,targetId,recipe,title] of [
+  ['#subjectDetails','#subjectExample',examples.subjects[id],subject],
+  ['#challengeDetails','#challengeExample',examples.challenges[selectedLevel],series+' artist challenge']
+ ]){
+  $(detailsId).addEventListener('toggle',event=>{
+   if(event.currentTarget.open&&!$(targetId).childElementCount)examples.draw($(targetId),recipe,title);
+  });
+ }
  $$('#lessonPanel [data-lesson]').forEach(button=>button.onclick=()=>{
   selectedLesson=Number(button.dataset.lesson);renderLesson();
   $('#lessonPanel [data-lesson="'+selectedLesson+'"]').focus();
@@ -722,7 +753,7 @@ function updateWritingMeasure(){
  $('#writingMeasure').textContent=words+' '+(words===1?'word':'words')+
   ($('#writingMode').value==='podcast'&&words?' · About '+Math.floor(seconds/60)+'m '+seconds%60+'s spoken':'');
 }
-function loadWriting(){const mode=$('#writingMode').value;$('#writingGuide').innerHTML='<b>Your creative roadmap</b>'+writingGuides[mode].map(x=>`<p>${x}</p>`).join('');$('#writingTitle').value=localStorage.getItem('luminary-'+mode+'-title')||'';$('#writingText').value=localStorage.getItem('luminary-'+mode+'-text')||'';$('#writingStatus').textContent='Auto-saved locally · '+(mode==='podcast'?'Podcast studio':'Book studio');updateWritingMeasure();}
+function loadWriting(){const mode=$('#writingMode').value;examples.write($('#writingExample'),mode);$('#writingGuide').innerHTML='<b>Your creative roadmap</b>'+writingGuides[mode].map(x=>`<p>${x}</p>`).join('');$('#writingTitle').value=localStorage.getItem('luminary-'+mode+'-title')||'';$('#writingText').value=localStorage.getItem('luminary-'+mode+'-text')||'';$('#writingStatus').textContent='Auto-saved locally · '+(mode==='podcast'?'Podcast studio':'Book studio');updateWritingMeasure();}
 function saveWriting(){updateWritingMeasure();const mode=$('#writingMode').value;try{localStorage.setItem('luminary-'+mode+'-title',$('#writingTitle').value);localStorage.setItem('luminary-'+mode+'-text',$('#writingText').value);$('#writingStatus').textContent='Saved on this device ✓';}catch(e){$('#writingStatus').textContent='Local storage full — please export your draft.';}}
 $('#writingMode').onchange=loadWriting;$('#writingTitle').oninput=saveWriting;$('#writingText').oninput=saveWriting;
 $('#insertTemplate').onclick=()=>{if($('#writingText').value.trim()&&!confirm('Replace your current draft with a starter outline?'))return;$('#writingText').value=writingTemplates[$('#writingMode').value];saveWriting();notify('Starter outline added');};

@@ -415,3 +415,19 @@ main .view select:disabled{opacity:.68}
 
 .sample-certificate { display:inline-block; border:1px solid #9c573b; border-radius:1rem; color:#6e3420; padding:.25rem .8rem; font-weight:700; }
 #awardCeremony [hidden] { display:none !important; }
+
+.prompt-example { margin:.75rem 0; border:1px solid #b584e6; border-radius:1rem; padding:.5rem .85rem; background:#241336; color:#fff4ff; }
+.prompt-example summary { cursor:pointer; font-weight:750; font-size:.95rem; padding:.45rem 0; }
+.prompt-example summary:focus-visible { outline:2px solid #f2a5f0; outline-offset:4px; }
+.example-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; padding:.1rem 0; margin:.35rem 0; }
+.example-steps figure,.example-writing li { margin:0; border:1px solid #d2b3ea; border-radius:.7rem; overflow:hidden; background:#fdf2ff; color:#261339; }
+.example-steps canvas { display:block; width:100%; aspect-ratio:396/292; height:auto; }
+.example-steps figcaption,.example-writing li { padding:.65rem; font-size:.9rem; line-height:1.35; }
+.example-steps figcaption strong { display:block; margin-bottom:.23rem; color:#573389; }
+.example-writing { list-style:none; }
+.example-writing li h4,.example-writing li p { margin:.25rem 0; }
+.writing-sidebar .example-steps,.activity .example-steps { grid-template-columns:1fr; }
+.activity .example-steps canvas { max-height:10rem; object-fit:contain; }
+.brief-example { flex:1 0 100%; }
+#creativeBrief { flex-wrap:wrap; }
+@media(max-width:630px){ .example-steps { grid-template-columns:1fr; } .example-steps canvas { max-height:13rem; object-fit:contain; } }
