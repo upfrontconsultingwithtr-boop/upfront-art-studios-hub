@@ -1,5 +1,9 @@
 (() => {
- const key = 'luminaryVisionBoards';
+ const panel=document.getElementById('vision');
+ let mode=panel.dataset.collageMode==='scrapbook'?'scrapbook':'vision';
+ const scrapbook=()=>mode==='scrapbook';
+ const key=()=>scrapbook()?'luminaryScrapbookPages':'luminaryVisionBoards';
+ const noun=()=>scrapbook()?'page':'board';
  const byId = id => document.getElementById(id);
  const picker = byId('vision-boards');
  const title = byId('vision-title');
@@ -7,20 +11,29 @@
  const status = byId('vision-status');
  const sheet = byId('vision-sheet');
  const photos = byId('vision-image');
- const makeBoard = () => ({title: 'My next chapter', palette: 'violet', cards: []});
- let boards = [];
- try {
-   const saved = JSON.parse(localStorage.getItem(key));
-   if (Array.isArray(saved)) boards = saved.filter(board =>
-     board && typeof board.title === 'string' && Array.isArray(board.cards));
- } catch {
-   status.textContent = 'Saved vision boards could not be opened.';
+ const memoryDate=byId('scrapbook-date');
+ const makeBoard=()=>({title:scrapbook()?'A day to remember':'My next chapter',palette:scrapbook()?'peach':'violet',cards:[]});
+ const sessions=new Map();
+ let boards,current,dragged=null;
+ function loadBoards(){
+   if(sessions.has(mode)){({boards,current}=sessions.get(mode));return;}
+   boards=[];
+   try{
+     const saved=JSON.parse(localStorage.getItem(key()));
+     if(Array.isArray(saved))boards=saved.filter(item=>item&&typeof item.title==='string'&&Array.isArray(item.cards));
+   }catch{status.textContent='Saved '+noun()+'s could not be opened.';}
+   if(!boards.length)boards.push(makeBoard());
+   current=0;
  }
- if (!boards.length) boards.push(makeBoard());
- let current = 0, dragged = null;
- const board = () => boards[current];
-
+ loadBoards();
+ const board=()=>boards[current];
+ const photoPieces=[["reading-nook",36051516,"A quiet reading corner"],["morning-pages",3819970,"Coffee and morning pages"],["trail",18122642,"Trail to a mountain lake"],["coastal-trip",28896139,"A colorful seaside getaway"],["training",31756484,"Training day"],["breakfast",38935545,"A bright breakfast bowl"],["creative-desk",40312886,"Make space for art"],["sunflowers",712098,"Sunflowers on the table"],["ceramics",37827254,"A working pottery studio"],["book-and-tea",36854135,"An afternoon with a book"]].map(([id,photo,label])=>({
+   id,label,kind:'photo-clip',
+   src:'https://images.pexels.com/photos/'+photo+'/pexels-photo-'+photo+'.jpeg?auto=compress&cs=tinysrgb&w=720',
+   credit:'https://www.pexels.com/photo/'+photo+'/'
+ }));
  const library = [
+   ...photoPieces,
    ...[
      ['sunrise','Golden Horizon','#472455','#fb866b','#ffd395','#3c2f65'],
      ['mountains','The Long View','#252359','#927bcb','#f5d9ac','#463878'],
@@ -101,9 +114,9 @@
    return url;
  }
  const examples=[
-   {title:'A softer season',palette:'peach',description:'Rest, rituals, and a little room to grow.',pieces:['desert','affirmation-3','moon-sticker','garden','affirmation-10','heart']},
-   {title:'My creative era',palette:'violet',description:'Build the practice you want to come back to.',pieces:['stars','spark','affirmation-2','city','affirmation-4','star']},
-   {title:'Next horizon',palette:'teal',description:'A board for brave, steady change.',pieces:['ocean','affirmation-1','arrow','mountains','affirmation-8','check']}
+   {title:'A softer season',palette:'peach',description:'Rest, rituals, and a little room to grow.',pieces:['reading-nook','affirmation-3','moon-sticker','sunflowers','affirmation-10','heart']},
+   {title:'My creative era',palette:'violet',description:'Build the practice you want to come back to.',pieces:['creative-desk','spark','affirmation-2','morning-pages','affirmation-4','star']},
+   {title:'Next horizon',palette:'teal',description:'A board for brave, steady change.',pieces:['coastal-trip','affirmation-1','arrow','trail','affirmation-8','check']}
  ];
  function cardFromPiece(id) {
    const item=assets.get(id);
@@ -111,9 +124,10 @@
  }
  function cardContent(card) {
    const item=assets.get(card.asset);
-   if(card.kind==='photo'||(card.kind==='clip'&&item?.kind==='clip')){
+   if(card.kind==='photo'||(card.kind==='clip'&&item?.kind==='clip')||(card.kind==='photo-clip'&&item?.kind==='photo-clip')){
      const img=document.createElement('img');
      if(card.kind==='clip')img.src=clippingImage(item);
+     else if(card.kind==='photo-clip'){img.loading='lazy';img.referrerPolicy='no-referrer';img.src=item.src;}
      else if(/^data:image\/jpeg;base64,/.test(card.value))img.src=card.value;
      img.alt=item?.label||'Vision board photo';
      return img;
@@ -131,6 +145,7 @@
    return {...source,cards:source.cards.map(card=>{
      const item=assets.get(card.asset);
      if(card.kind==='clip'&&item?.kind==='clip')return {kind:'photo',value:clippingImage(item)};
+     if(card.kind==='photo-clip'&&item?.kind==='photo-clip')return {kind:'photo',value:item.src,remote:true};
      if(card.kind==='sticker'&&item?.kind==='sticker')return {...card,stickerColor:item.bg};
      return card;
    })};
@@ -144,15 +159,19 @@
      if(item.kind==='affirmation')button.textContent=item.label;
      else{
        button.append(cardContent(cardFromPiece(item.id)));
-       if(item.kind==='clip'){const label=document.createElement('strong');label.textContent=item.label;button.append(label);}
+       if(item.kind==='clip'||item.kind==='photo-clip'){const label=document.createElement('strong');label.textContent=item.label;button.append(label);}
      }
      button.setAttribute('aria-label','Add '+item.label+' to board');
      button.onclick=()=>addCard(board(),cardFromPiece(item.id));
      return button;
    }));
  }
+ const memoryExamples=[
+   {title:'A weekend by the water',palette:'teal',description:'Save the small details from a favorite trip.',pieces:['coastal-trip','heart','morning-pages','trail','affirmation-1','spark']},
+   {title:'The day I made time for art',palette:'peach',description:'A page for a favorite creative afternoon.',pieces:['creative-desk','sunflowers','spark','ceramics','affirmation-9','bloom']}
+ ];
  function renderExamples(){
-   byId('vision-example-grid').replaceChildren(...examples.map(example=>{
+   byId('vision-example-grid').replaceChildren(...(scrapbook()?memoryExamples:examples).map(example=>{
      const preview=document.createElement('article');
      preview.className='vision-sheet vision-example';preview.dataset.palette=example.palette;
      const heading=document.createElement('h4');heading.textContent=example.title;
@@ -162,7 +181,7 @@
        const card=cardFromPiece(id),tile=document.createElement('div');
        tile.className='vision-tile';tile.dataset.kind=card.kind;tile.append(cardContent(card));cards.append(tile);
      }
-     const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Remix this board';
+     const button=document.createElement('button');button.type='button';button.className='primary';button.textContent='Remix this '+noun();
      button.onclick=()=>{
        boards.push({title:example.title+' · My remix',palette:example.palette,cards:example.pieces.map(cardFromPiece)});
        current=boards.length-1;render();save();title.focus();
@@ -173,7 +192,7 @@
 
  function save() {
    try {
-     localStorage.setItem(key, JSON.stringify(boards));
+     localStorage.setItem(key(), JSON.stringify(boards));
      status.textContent = 'Saved on this device.';
    } catch {
      status.textContent = 'Browser storage is full or unavailable. Print this board to keep a copy.';
@@ -181,7 +200,7 @@
  }
 
  function updateHeading() {
-   const name = board().title.trim() || 'Untitled board';
+   const name = board().title.trim() || 'Untitled '+noun();
    byId('vision-sheet-title').textContent = name;
    picker.options[current].textContent = name;
  }
@@ -193,6 +212,8 @@
    palette.value = board().palette;
    sheet.dataset.palette = palette.value;
    updateHeading();
+   memoryDate.value=board().date||'';
+   renderDate();
    const cards = board().cards;
    byId('vision-empty').hidden = cards.length > 0;
    byId('vision-print').disabled = !cards.length;
@@ -242,7 +263,7 @@
  function addCard(target, card) {
    if (!boards.includes(target)) return;
    if (target.cards.length >= 9) {
-     status.textContent = 'This board is full. Remove a card or start a new board.';
+     status.textContent = 'This '+noun()+' is full. Remove a piece or start a new '+noun()+'.';
      return;
    }
    target.cards.push(card);
@@ -283,7 +304,7 @@
    const file = photos.files[0];
    photos.value = '';
    if (!file) return;
-   const target = board();
+   const target = board(), targetMode=mode;
    const url = URL.createObjectURL(file);
    try {
      const image = new Image();
@@ -297,6 +318,7 @@
      ctx.fillStyle = 'white';
      ctx.fillRect(0, 0, canvas.width, canvas.height);
      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+     if(targetMode!==mode){status.textContent='Switch back to the original page to add that photo.';return;}
      addCard(target, {kind: 'photo', value: canvas.toDataURL('image/jpeg', .79)});
    } catch {
      status.textContent = 'This photo could not be opened. Try a JPEG or PNG.';
@@ -305,7 +327,7 @@
    }
  };
  byId('vision-delete').onclick = () => {
-   if (!window.confirm('Delete this vision board and its cards?')) return;
+   if (!window.confirm('Delete this '+noun()+' and its pieces?')) return;
    boards.splice(current, 1);
    if (!boards.length) boards.push(makeBoard());
    current = Math.min(current, boards.length - 1);
@@ -320,13 +342,42 @@
      await downloadVisionPdf(pdfBoard(board()));
      status.textContent = 'Your PDF is ready.';
    } catch {
-     status.textContent = 'The PDF could not be created. Try the print button.';
+     status.textContent = 'The PDF could not include a photo. Check your connection or use Print to save the displayed page.';
    } finally {
      button.disabled = !board().cards.length;
    }
  };
  document.querySelectorAll('[data-vision-category]').forEach(button=>button.onclick=()=>renderLibrary(button.dataset.visionCategory));
- renderLibrary('clip');
- renderExamples();
- render();
+ function renderDate(){
+   const display=byId('vision-sheet-date'),date=board().date;
+   const value=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T12:00:00'):null;
+   display.hidden=!scrapbook()||!value||Number.isNaN(value.getTime());
+   display.textContent=display.hidden?'':new Intl.DateTimeFormat(undefined,{dateStyle:'long'}).format(value);
+ }
+ memoryDate.onchange=()=>{board().date=memoryDate.value;renderDate();save();};
+ function renderMode(){
+   byId('vision-heading').textContent=scrapbook()?'Scrapbook':'Vision Boards';
+   byId('vision-intro-copy').textContent=scrapbook()?'Save photos, keepsakes, and little stories on pages of your own.':'Collect what inspires you. Clip it, collage it, and make it yours.';
+   byId('vision-new').textContent='New '+noun();
+   byId('vision-delete').textContent='Delete this '+noun();
+   byId('scrapbook-date-label').hidden=!scrapbook();
+   byId('vision-note-label').textContent=scrapbook()?'Caption or memory':'Goal, quote, or affirmation';
+   byId('vision-examples-title').textContent=scrapbook()?'Finished scrapbook pages to remix':'Finished boards to remix';
+   byId('vision-empty').textContent=scrapbook()?'Start with a photo, a clipping, or a few words about the moment.':'Pick your first clipping, add a personal photo, or write something you want to see every day.';
+   status.textContent='';
+   renderLibrary('photo-clip');renderExamples();render();
+ }
+ byId('vision-credits-list').replaceChildren(...photoPieces.map(item=>{
+   const entry=document.createElement('li'),link=document.createElement('a');
+   link.href=item.credit;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent=item.label+' · Pexels';
+   entry.append(link);return entry;
+ }));
+ panel.addEventListener('collagemodechange',()=>{
+   const next=panel.dataset.collageMode==='scrapbook'?'scrapbook':'vision';
+   if(next===mode)return;
+   sessions.set(mode,{boards,current});
+   mode=next;dragged=null;loadBoards();renderMode();
+ });
+ renderMode();
 })();

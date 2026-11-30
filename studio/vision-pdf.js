@@ -48,7 +48,11 @@ async function downloadVisionPdf(board) {
  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
  ctx.fillStyle = accent;
  ctx.font = 'italic bold 60px Georgia, serif';
- ctx.fillText(title, 56, 91, 1463);
+ ctx.fillText(title, 56, 91, board.date?1090:1463);
+ if(board.date&&/^\d{4}-\d{2}-\d{2}$/.test(board.date)){
+   ctx.font='bold 22px sans-serif';
+   ctx.textAlign='right';ctx.fillText(board.date,1519,91);ctx.textAlign='left';
+ }
 
  const gap = 20;
  const width = (1463 - 2 * gap) / 3;
@@ -63,6 +67,7 @@ async function downloadVisionPdf(board) {
    ctx.strokeRect(x, y, width, height);
    if (card.kind === 'photo') {
      const photo = new Image();
+     if(card.remote){photo.crossOrigin='anonymous';photo.referrerPolicy='no-referrer';}
      photo.src = card.value;
      await photo.decode();
      const scale = Math.min((width - 20) / photo.naturalWidth, (height - 20) / photo.naturalHeight);
