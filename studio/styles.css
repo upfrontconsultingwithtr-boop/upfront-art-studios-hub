@@ -341,3 +341,24 @@ main{max-width:1700px;margin-left:112px;padding:0 clamp(16px,2.3vw,42px)}
 .manuscript-page{background:#fff1db;color:#39203b;border-radius:7px;padding:clamp(16px,5vw,48px);max-height:62vh;overflow:auto;margin-top:16px;font:1.12rem/1.65 Georgia,serif}
 .manuscript-heading{font-size:clamp(1.7rem,5vw,2.6rem);margin:0 0 1.2em;line-height:1.1}
 .manuscript-page h4:not(.manuscript-heading){font-size:1.05em;color:#79537d;margin:1em 0 .3em}
+
+.holo-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap;perspective:420px}
+.holo-object{--holo-a:#9afffa;--holo-b:#a588ff;--holo-c:#f691e0;position:relative;display:inline-grid;place-items:center;width:56px;height:56px;flex:none;isolation:isolate;transform-style:preserve-3d;transform:rotateY(-19deg) rotateX(9deg);pointer-events:none}
+.holo-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:18px;border:1px solid #fff9;color:#fff;text-shadow:0 0 8px #7b1ed8;background:conic-gradient(from 240deg,var(--holo-a),var(--holo-b),var(--holo-c),var(--holo-a));box-shadow:inset 0 0 0 4px #32205155,0 0 12px #a78aff88;font:700 25px/1 Georgia,serif;backface-visibility:hidden;transform:translateZ(4px)}
+.holo-back{transform:rotateY(180deg) translateZ(4px);background:conic-gradient(from 55deg,var(--holo-c),var(--holo-a),var(--holo-b),var(--holo-c))}
+.holo-object::after{content:"";position:absolute;inset:2px;border-radius:16px;background:#9576c6;transform:translateZ(0)}
+.holo-color{--holo-a:#ffe4a2;--holo-b:#ff9ccf;--holo-c:#9af4df}
+.holo-vision{--holo-a:#ffd3ad;--holo-b:#dd86df;--holo-c:#8cbbff}
+.holo-book{display:none;--holo-a:#f6d39d;--holo-b:#d88fc4;--holo-c:#ab8aff}
+#write:has(#writingMode option[value=book]:checked) .holo-book{display:inline-grid}
+#write:has(#writingMode option[value=book]:checked) .holo-podcast{display:none}
+@keyframes holo-turn{from{transform:rotateY(-19deg) rotateX(9deg)}to{transform:rotateY(341deg) rotateX(9deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .view.active .holo-object{animation:holo-turn 3.4s cubic-bezier(.45,.05,.4,1) 1}
+ .vision-piece,.story-node{transition:transform .18s ease,box-shadow .18s ease}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .vision-piece:hover,.story-node:hover{transform:perspective(440px) translateY(-2px) rotateX(4deg);box-shadow:0 7px 15px #cb83ed66,0 0 9px #6be8ee66}
+}
+@media(max-width:520px){.holo-object{width:43px;height:43px}.holo-face{font-size:20px;border-radius:14px}}
+@media print{.holo-object{display:none!important}}
