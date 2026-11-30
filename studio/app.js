@@ -1,18 +1,6 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const lessonNames = ["Confident Lines","Shapes & Forms","Seeing Light","Shading & Texture","Everyday Objects","Nature Studies","Faces & Figures","Perspective & Space","Personal Style","Masterpiece"];
-const lessonDescriptions = [
-"Draw five slow, steady lines. Try changing the length and direction. Notice how your hand feels when you relax your grip.",
-"Build a small collection of circles, squares, triangles and ovals. Combine two shapes to invent a new object.",
-"Choose one object nearby. Sketch its outline, then mark where the light hits and where the shadows gather.",
-"Fill a page with gentle, medium and dark marks. Try dots, crosshatching, soft shading and repeated patterns.",
-"Sketch a mug, shoe or keys using only the big shapes first. Add details after the proportions feel right.",
-"Draw a leaf or flower. Look for repeating patterns, curves and the spaces between the shapes.",
-"Make a simple expressive face using basic shapes. Experiment with eyebrows, eyes and mouth to change the mood.",
-"Draw a hallway or road with a horizon line and one vanishing point. Let the edges guide the eye.",
-"Create three versions of the same subject in different mark-making styles. Keep the one that feels most like you.",
-"Plan and create a finished artwork that combines at least three skills from your journey."
-];
 const activities = [
 ["Mindful mandala","Build a repeating pattern, one calm mark at a time."],["Memory postcard","Draw a place that holds a favorite memory."],
 ["Photo-to-coloring page","Use a personal photo as inspiration for a simplified coloring design."],["Partner art date","Take turns adding shapes to one shared drawing."],
@@ -36,7 +24,8 @@ function loadCompletedLessons() {
  }
 }
 const completed = loadCompletedLessons();
-let selectedLevel = 0, selectedLesson = 0;
+const firstUnfinished = Array.from({length:60},(_,id)=>id).find(id=>!completed.includes(id)) ?? 59;
+let selectedLevel = Math.floor(firstUnfinished/6), selectedLesson = firstUnfinished%6;
 function updateStats(){
  const count=Math.min(60,completed.length),level=Math.min(10,Math.floor(count/6)+1);
  $("#progressCount").textContent=count; $("#levelCount").textContent=level+" / 10";
@@ -50,11 +39,17 @@ $$("[data-view]").forEach(b=>b.addEventListener("click",()=>{
  showView(b.dataset.view);
 }));
 function renderLevels(){
- $("#levels").innerHTML=lessonNames.map((n,i)=>`<button class="level ${i===selectedLevel?'selected':''}" data-level="${i}"><span class="num">${i+1}</span><span><b>${n}</b><small>${completed.filter(x=>Math.floor(x/6)===i).length} of 6 lessons complete</small></span></button>`).join("");
- $$(".level").forEach(b=>b.onclick=()=>{selectedLevel=+b.dataset.level;renderLevels();renderLesson();});
+ $("#levels").innerHTML=lessonNames.map((name,index)=>{
+  const count=completed.filter(id=>Math.floor(id/6)===index).length;
+  return `<option value="${index}">${index+1}. ${name} · ${count}/6 complete</option>`;
+ }).join("");
+ $("#levels").value=String(selectedLevel);
 }
-function renderLesson(){const n=lessonNames[selectedLevel];$("#lessonPanel").innerHTML=`<div class="eyebrow">LEVEL ${selectedLevel+1} · LESSON ${selectedLesson+1} OF 6</div><h3>${n}</h3><p>${lessonDescriptions[selectedLevel]}</p><p class="muted">Try this prompt in Free Play, then come back when you're ready.</p><button class="primary" id="completeLesson">Mark lesson complete</button>`;$("#completeLesson").onclick=()=>{let id=selectedLevel*6+selectedLesson;if(!completed.includes(id))completed.push(id);localStorage.setItem("luminaryCompleted",JSON.stringify(completed));updateStats();renderLevels();selectedLesson=(selectedLesson+1)%6;renderLesson();};}
-renderLevels();renderLesson();updateStats();
+$("#levels").onchange=event=>{
+ selectedLevel=Number(event.target.value);
+ selectedLesson=Array.from({length:6},(_,index)=>index).find(index=>!completed.includes(selectedLevel*6+index))??0;
+ renderLesson();
+};
 $("#activityGrid").innerHTML=activities.map(([a,b],i)=>`<article class="activity"><b>${a}</b><small>${b}</small><button class="secondary" type="button" data-prompt="${i}">Open on canvas</button></article>`).join("");
 const prompts=["Draw a place where you feel completely at ease.","Invent a flower that blooms only at night.","Turn your initials into an abstract pattern.","Sketch an object as if it were a tiny planet.","Draw your favorite sound without using words.","Create a creature from three geometric shapes.","Illustrate a moment you wish you could bottle.","Design a cozy reading nook in an impossible place."];
 $("#newPrompt").onclick=()=>$("#randomPrompt").textContent=prompts[Math.floor(Math.random()*prompts.length)];
@@ -466,33 +461,63 @@ const lessonCurriculum = [
   "check": "The final work combines at least three learned skills."
  }
 ];
-renderLesson=function(){
+const atelierBriefs=[
+ ['Invisible Weather','Wind caught in a wire','Rain against glass','Still air after a storm','A gust under a door','The wake of a passing train','A city that breathes','Keep the same subject legible using only changes in line weight, rhythm, and spacing.'],
+ ['Cabinet of Impossible Objects','A folded moon compass','A cube that floats','A seed clock','A telescoping vase','A kettle for clouds','An object with no obvious purpose','Show the design from two viewpoints and make it read as the same object in both.'],
+ ['Light After Midnight','A single lantern','An obsidian cup','A satin ribbon','A prism on dark paper','A silhouette in a doorway','A room lit by a match','Reduce your piece to three values. Preserve the focal point after that reduction.'],
+ ['Surface Alchemy','Patinated copper','Fogged glass','Worn velvet','Bark with silver flecks','A chipped ceramic glaze','Two textures meeting at a seam','Use just three tools and make adjacent surfaces identifiable without outlines.'],
+ ['Still Life From Another Century','A repaired cup','An envelope from tomorrow','A key collection','Two objects that barely touch','A bottle and its reflection','A desk after its owner leaves','Build a three-object composition. Use one deliberate overlap to show depth and one to create tension.'],
+ ['Specimens From the Moon Garden','A leaf with a second shadow','A nocturnal blossom','A spiral fern','A wing that grows like a petal','A mineral seed pod','A botanical field plate','Invent a species with a readable growth rule and illustrate three stages of its life.'],
+ ['Portraits of Unseen People','A profile in reflected light','A person listening closely','A fleeting expression','A sitter with a secret','Three gestures in one pose','A portrait through objects','Use three small studies to change expression while preserving the sitter’s proportions.'],
+ ['The City Between Horizons','An alley of mirrors','A station platform','A staircase above a canal','A doorway in a sloped street','A market seen from the rooftops','An interior with two light sources','Use two distinct planes and an off-center focal point. Test the perspective by extending your construction lines.'],
+ ['The Signature Series','An object redrawn as a symbol','A palette built around one accent','A flower in three visual languages','A figure made from empty space','A memory told through objects','Three works with one visual rule','Make a companion piece that shares one visual rule with the first and breaks another on purpose.'],
+ ['The One-Room Exhibition','A theme with three possible readings','A reference board with conflicting moods','A composition built on one big shape','A color study without its brightest hue','A revision aimed at one weak passage','A final work and wall label','Prepare a finished piece, a thumbnail showing what changed, and a 30-word wall label naming one deliberate choice.']
+];
+function renderLesson(){
  const id=selectedLevel*6+selectedLesson, item=lessonCurriculum[id];
- const picker=Array.from({length:6},(_,i)=>{const x=lessonCurriculum[selectedLevel*6+i];return `<button class="secondary ${i===selectedLesson?'chosen':''}" data-lesson="${i}" aria-label="Lesson ${i+1}: ${x.title}">${i+1}. ${x.title}${completed.includes(selectedLevel*6+i)?' ✓':''}</button>`}).join('');
- $('#lessonPanel').innerHTML=`<div class="eyebrow">LEVEL ${selectedLevel+1} · LESSON ${selectedLesson+1} OF 6</div><h3>${item.title}</h3><p><strong>Your creative mission</strong></p><p>${item.exercise}</p><p><strong>How to know you have it</strong></p><p>${item.check}</p><div class="lesson-picker">${picker}</div><p class="muted">Practice with a guide on the canvas, then mark this lesson complete. No scores or time limits.</p><button class="secondary" id="practiceLesson">Practice on canvas</button> <button class="primary" id="completeLesson">${completed.includes(id)?'Completed ✓':'Mark lesson complete'}</button>`;
- $$('#lessonPanel [data-lesson]').forEach(b=>b.onclick=()=>{selectedLesson=+b.dataset.lesson;renderLesson()});
- $('#practiceLesson').onclick=()=>showView('studio');
- $('#completeLesson').onclick = () => {
-   const wasComplete = completed.length === lessonCurriculum.length;
-   if (!completed.includes(id)) completed.push(id);
-   localStorage.setItem('luminaryCompleted', JSON.stringify(completed));
-   updateStats();
-   renderLevels();
-   if (selectedLesson < 5) {
-     selectedLesson++;
-   } else if (selectedLevel < lessonNames.length - 1) {
-     selectedLevel++;
-     selectedLesson = 0;
-     renderLevels();
-   }
-   renderLesson();
-   if (!wasComplete && completed.length === lessonCurriculum.length) {
-     openAwardCeremony();
-   } else {
-     notify('Lesson complete! ✨');
-   }
+ const [series,...brief]=atelierBriefs[selectedLevel];
+ const subject=brief[selectedLesson],stretch=brief[6];
+ const done=completed.includes(id);
+ const picker=Array.from({length:6},(_,index)=>{
+  const title=lessonCurriculum[selectedLevel*6+index].title;
+  return `<button type="button" class="secondary ${index===selectedLesson?'chosen':''}" data-lesson="${index}" aria-pressed="${index===selectedLesson}">${index+1}. ${title}${completed.includes(selectedLevel*6+index)?' ✓':''}</button>`;
+ }).join('');
+ $('#lessonPanel').innerHTML=`<div class="eyebrow">Level ${selectedLevel+1} · Lesson ${selectedLesson+1} of 6</div><h3>${item.title}</h3>
+ <div class="lesson-picker" aria-label="Lessons in this level">${picker}</div>
+ <div class="lesson-project"><h4>${series}</h4><p><strong>Studio subject</strong> · ${subject}</p><p>${item.exercise}</p><p><strong>Critique your work</strong> · ${item.check}</p></div>
+ <details class="lesson-stretch"><summary>Artist challenge</summary><p>${stretch}</p></details>
+ <button type="button" class="secondary" id="practiceLesson">Practice on canvas</button>
+ <button type="button" class="primary" id="completeLesson" ${done?'disabled':''}>${done?'Completed ✓':'Mark lesson complete'}</button>`;
+ $$('#lessonPanel [data-lesson]').forEach(button=>button.onclick=()=>{
+  selectedLesson=Number(button.dataset.lesson);renderLesson();
+  $('#lessonPanel [data-lesson="'+selectedLesson+'"]').focus();
+ });
+ $('#practiceLesson').onclick=()=>{
+  $('#guideSelect').value=['lines','shapes','none','none','shapes','flower','face','perspective','none','none'][selectedLevel];
+  showCreativeBrief(item.title,subject+' · '+item.exercise,'learn');
+  renderGuide();
  };
-};renderLesson();
+ $('#completeLesson').onclick=()=>{
+  if(completed.includes(id))return;
+  completed.push(id);
+  let saved=true;
+  try{localStorage.setItem('luminaryCompleted',JSON.stringify(completed));}catch{saved=false;}
+  updateStats();
+  const next=lessonCurriculum.findIndex((_,index)=>!completed.includes(index)&&index>id);
+  const remaining=next<0?lessonCurriculum.findIndex((_,index)=>!completed.includes(index)):next;
+  if(remaining>=0){selectedLevel=Math.floor(remaining/6);selectedLesson=remaining%6;}
+  renderLevels();
+  renderLesson();
+  if(!saved)notify('Lesson complete for this session. Browser storage could not save progress.');
+  else if(remaining>=0)notify('Lesson complete · '+completed.length+' of 60');
+  if(remaining<0)openAwardCeremony();
+  else $('#lessonPanel h3').focus();
+ };
+ $('#lessonPanel h3').tabIndex=-1;
+}
+renderLevels();
+renderLesson();
+updateStats();
 function notify(message){const el=$('#toast');el.textContent=message;el.style.display='block';clearTimeout(notify.timeout);notify.timeout=setTimeout(()=>el.style.display='none',3200);}
 $('#rainbow').onclick=()=>{const palette=['#ff4fce','#52dfff','#ffd05b','#9c8aff','#5ce7ab','#fc7c71'];$('#ink').value=palette[Math.floor(Math.random()*palette.length)];erasing=false;$('#eraser').textContent='Eraser';showSelectedInk();notify('New color selected ✨');};
 // Preserve canvas drawing functionality, with a selectable brush rendering style.
@@ -686,17 +711,6 @@ updateStats = function () {
  renderAward();
 };
 renderAward();
-// Keep selected guided topic in sync when practicing a lesson.
-const originalRenderLesson=renderLesson;
-renderLesson=function(){originalRenderLesson();const b=document.getElementById('practiceLesson');if(b)b.onclick=()=>{
- const guide=['lines','shapes','none','none','shapes','flower','face','perspective','none','none'][selectedLevel];
- document.getElementById('guideSelect').value=guide;
- const lesson=lessonCurriculum[selectedLevel*6+selectedLesson];
- renderGuide();showCreativeBrief(lesson.title,lesson.exercise,'learn');
-};};
-renderLesson();
-
-
 // V6: non-destructive autosave of the current canvas draft (device-local IndexedDB).
 const studioDB = new Promise(resolve=>{
  if(!('indexedDB' in window)){resolve(null);return;}
