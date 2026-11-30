@@ -8,6 +8,8 @@ const animals = { cat: '🐈', fox: '🦊', bunny: '🐇', owl: '🦉', butterfl
 const defaults = { nickname: '', avatar: 'artist', tone: 'medium', animal: 'cat', style: 'violet' };
 const styles = new Set(['violet', 'cherry', 'mint']);
 const status = $('status');
+const cover = document.querySelector('.journal');
+const clasp = $('clasp');
 const password = $('password');
 const repeat = $('repeat');
 let raw = null;
@@ -56,14 +58,15 @@ function validateJournal(value) {
  const profile = value?.profile;
  if (!profile || typeof profile.nickname !== 'string' || !Object.hasOwn(avatars, profile.avatar) ||
      !Object.hasOwn(animals, profile.animal) || !styles.has(profile.style) || !Array.isArray(value.entries) ||
-     !value.entries.every(entry => entry && ['id', 'title', 'body', 'mood', 'updated'].every(field => typeof entry[field] === 'string'))) {
+     !value.entries.every(entry => entry && ['id', 'title', 'body', 'mood', 'updated'].every(field => typeof entry[field] === 'string') &&
+      (entry.secret === undefined || typeof entry.secret === 'string'))) {
   throw new Error('Invalid journal');
  }
  return { ...value, profile: { ...profile, tone: Object.hasOwn(tones, profile.tone) ? profile.tone : defaults.tone } };
 }
 
 function entryFields() {
- return { title: $('entry-title').value, mood: $('mood').value, body: $('entry-body').value };
+ return { title: $('entry-title').value, mood: $('mood').value, body: $('entry-body').value, secret: $('ink-message').value };
 }
 
 function coverFields() {
@@ -74,17 +77,38 @@ function showCover() {
  const { profile } = session.contents;
  for (const field of Object.keys(defaults)) $(field).value = profile[field];
  coverBaseline = JSON.stringify(coverFields());
- document.querySelector('main').dataset.style = profile.style;
+ cover.dataset.style = profile.style;
  const [avatar, detail] = avatars[profile.avatar];
  $('profile-icons').textContent = avatar + tones[profile.tone] + detail + ' ' + animals[profile.animal];
  $('profile-name').textContent = profile.nickname ? profile.nickname + '’s journal' : 'My journal';
 }
+
+function updateClasp(open) {
+ cover.dataset.open = String(open);
+ clasp.setAttribute('aria-label', open ? 'Lock journal clasp' : 'Open journal clasp');
+ clasp.setAttribute('aria-controls', open ? 'unlocked' : 'locked');
+ clasp.querySelector('.clasp-word').textContent = open ? 'Open' : 'Locked';
+}
+function revealInk(active) {
+ const control = $('reveal-ink');
+ control.setAttribute('aria-pressed', String(active));
+ $('secret-sheet').hidden = !active;
+ $('secret-hint').textContent = active ? 'Turn off the light to conceal this message on the page.' :
+  $('ink-message').value ? 'A hidden message is on this page.' : 'Turn on the reveal light to write a hidden message.';
+}
+$('reveal-ink').onclick = () => {
+ const active = $('reveal-ink').getAttribute('aria-pressed') !== 'true';
+ revealInk(active);
+ if (active) $('ink-message').focus();
+};
 
 function showEntry(id = null) {
  selected = id;
  const entry = session.contents.entries.find(item => item.id === id);
  $('entry-title').value = entry?.title ?? '';
  $('entry-body').value = entry?.body ?? '';
+ $('ink-message').value = entry?.secret ?? '';
+ revealInk(false);
  $('mood').value = entry?.mood ?? '';
  $('delete-entry').hidden = !entry;
  $('entry-heading').textContent = entry ? 'Edit journal entry' : 'Your journal page';
@@ -163,6 +187,7 @@ $('auth').onsubmit = async event => {
   session = { key, salt, contents };
   $('locked').hidden = true;
   $('unlocked').hidden = $('lock').hidden = $('backup').hidden = false;
+  updateClasp(true);
   showCover();
   showEntry(contents.entries[0]?.id);
   setStatus('Open on this device.');
@@ -237,19 +262,27 @@ function lockJournal() {
  $('entry').reset();
  $('profile').reset();
  $('entries').replaceChildren();
- $('profile-icons').textContent = $('profile-name').textContent = '';
- document.querySelector('main').dataset.style = defaults.style;
+ $('profile-icons').textContent = $('profile-name').textContent = $('page-date').textContent = '';
+ $('page-date').removeAttribute('datetime');
+ revealInk(false);
+ cover.dataset.style = defaults.style;
+ updateClasp(false);
  $('unlocked').hidden = $('lock').hidden = $('backup').hidden = true;
  $('locked').hidden = false;
  refreshLockScreen();
  setStatus('Journal locked.');
 }
 
-$('lock').onclick = () => {
+function closeClasp() {
  if (busy || (entryBaseline !== JSON.stringify(entryFields()) || coverBaseline !== JSON.stringify(coverFields())) &&
      !confirm('Lock the journal and discard any unsaved edits?')) return;
  lockJournal();
  password.focus();
+}
+$('lock').onclick = closeClasp;
+clasp.onclick = () => {
+ if (session) closeClasp();
+ else password.focus();
 };
 
 window.addEventListener('pagehide', () => {
@@ -302,6 +335,7 @@ try {
  raw = localStorage.getItem(storageKey);
  refreshLockScreen();
  $('auth').hidden = false;
+ clasp.disabled = false;
  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
  window.addEventListener('storage', event => {
   if (event.key !== storageKey) return;
