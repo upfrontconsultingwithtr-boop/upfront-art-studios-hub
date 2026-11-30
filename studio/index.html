@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Upfront Art Studio">
-<link rel="stylesheet" href="styles.css?v=creative-rooms-1">
+<link rel="stylesheet" href="styles.css?v=holograms-1">
 <link rel="stylesheet" href="vision.css?v=collage-1">
 <title>Upfront Art Studio</title>
 </head>
@@ -81,7 +81,7 @@
     <div id="lessonPanel" class="lesson-panel"></div>
     <div class="challenge-workspace">
       <section class="challenge-paper" aria-labelledby="challengePaperTitle">
-        <h3 id="challengePaperTitle">Lesson canvas</h3>
+        <div class="holo-heading"><h3 id="challengePaperTitle">Lesson canvas</h3><span class="holo-object holo-lesson" aria-hidden="true"><span class="holo-face">✧</span><span class="holo-face holo-back">✧</span></span></div>
         <div class="challenge-tools">
           <label>Ink <input id="challengeInk" type="color" value="#281f49"></label>
           <label>Size <input id="challengeSize" type="range" min="2" max="50" value="9"></label>
@@ -104,7 +104,7 @@
   </section>
 
   <section id="studio" class="view">
-    <div class="section-head"><div><div class="eyebrow">FREE PLAY</div><h2>Your canvas, your rules</h2></div><span class="pill">No scores</span></div>
+    <div class="section-head"><div><div class="eyebrow">FREE PLAY</div><h2>Your canvas, your rules</h2></div><span class="holo-object holo-studio" aria-hidden="true"><span class="holo-face">✦</span><span class="holo-face holo-back">✦</span></span></div>
     <aside class="creative-brief" id="creativeBrief" hidden>
       <div><strong id="briefTitle"></strong><p id="briefText"></p></div>
       <button id="briefReturn" class="secondary" type="button">Back to lesson</button>
@@ -164,7 +164,7 @@
     <div class="palette" id="palette" role="group" aria-label="Numbered paint colors"></div>
     <div class="color-workspace">
       <div class="color-viewport"><svg id="colorArt" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Numbered coloring picture"></svg></div>
-      <div class="color-finish" id="colorFinish" hidden><strong>Picture complete</strong><p>Keep your finished artwork or try another design.</p><button id="exportColor" class="primary" type="button">Download artwork</button></div>
+      <div class="color-finish" id="colorFinish" hidden><div class="holo-heading"><strong>Picture complete</strong><span class="holo-object holo-color" aria-hidden="true"><span class="holo-face">◇</span><span class="holo-face holo-back">◇</span></span></div><p>Keep your finished artwork or try another design.</p><button id="exportColor" class="primary" type="button">Download artwork</button></div>
     </div>
     <progress id="colorProgress" max="6" value="0" aria-label="Coloring progress"></progress>
     <p id="colorMessage" class="note" aria-live="polite"></p>
@@ -172,7 +172,7 @@
   </section>
 
   <section id="activities" class="view">
-    <div class="eyebrow">CREATIVE PLAY FOR GROWN-UPS</div><h2>Pick a prompt. Follow the fun.</h2>
+    <div class="eyebrow">CREATIVE PLAY FOR GROWN-UPS</div><div class="holo-heading"><h2>Pick a prompt. Follow the fun.</h2><span class="holo-object holo-activity" aria-hidden="true"><span class="holo-face">✶</span><span class="holo-face holo-back">✶</span></span></div>
     <div id="activityGrid" class="activity-grid"></div>
     <div class="prompt-box"><div class="eyebrow">YOUR RANDOM PROMPT</div><p id="randomPrompt">Draw a place where you feel completely at ease.</p><button id="newPrompt" class="secondary">Give me another prompt</button> <button id="usePrompt" class="primary" type="button">Open prompt on canvas</button></div>
   </section>
@@ -184,7 +184,7 @@
         <button type="button" class="secondary" data-writing-path="podcast">Podcast booth</button>
         <button type="button" class="secondary" data-writing-path="book">Book atelier</button>
       </div>
-      <div class="story-console-head"><div><h3 id="storyConsoleTitle"></h3><p id="storyConsoleHint"></p></div>
+      <div class="story-console-head"><div class="holo-heading"><div><h3 id="storyConsoleTitle"></h3><p id="storyConsoleHint"></p></div><span class="holo-object holo-podcast" aria-hidden="true"><span class="holo-face">◉</span><span class="holo-face holo-back">◉</span></span><span class="holo-object holo-book" aria-hidden="true"><span class="holo-face">✧</span><span class="holo-face holo-back">✧</span></span></div>
       <button id="rehearseScript" class="primary" type="button">Open rehearsal view</button><button id="openManuscript" class="primary" type="button" hidden>Preview manuscript</button></div>
       <div id="storyMap" class="story-map" aria-label="Draft sections"></div>
       <dialog id="scriptDialog" class="script-dialog" aria-labelledby="scriptTitle">
@@ -211,7 +211,7 @@
     </div><p id="galleryEmpty" class="note">No saved art yet. Create something in Free Play and choose “Save to Gallery.”</p></section>
   <section id="vision" class="view" aria-labelledby="vision-heading">
     <div class="vision-intro">
-      <div><h2 id="vision-heading">Vision Boards</h2><p>Collect what inspires you. Clip it, collage it, and make it yours.</p></div>
+      <div class="holo-heading"><div><h2 id="vision-heading">Vision Boards</h2><p>Collect what inspires you. Clip it, collage it, and make it yours.</p></div><span class="holo-object holo-vision" aria-hidden="true"><span class="holo-face">✦</span><span class="holo-face holo-back">✦</span></span></div>
       <a class="secondary" href="#vision-examples">Browse finished examples</a>
     </div>
     <div class="vision-controls">
