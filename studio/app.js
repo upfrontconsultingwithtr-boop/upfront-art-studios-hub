@@ -94,6 +94,7 @@ function drawMark(from,to,rect,event){
 canvas.addEventListener('pointerdown',event=>{
  if(strokePointer!==null||event.button!==0)return;
  event.preventDefault();
+ if(placeLetterPreview(event))return;
  canvas.setPointerCapture(event.pointerId);
  strokePointer=event.pointerId;
  snapshot();
@@ -118,7 +119,7 @@ canvas.addEventListener('pointerup',stop);
 canvas.addEventListener('pointercancel',stop);
 canvas.addEventListener('lostpointercapture',stop);
 $("#eraser").onclick=()=>{erasing=!erasing;$("#eraser").textContent=erasing?"Eraser on":"Eraser";};
-function restore(data){let im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const r=canvas.getBoundingClientRect();ctx.drawImage(im,0,0,r.width,r.height);};im.src=data;}
+function restore(data){let im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const r=canvas.getBoundingClientRect();ctx.drawImage(im,0,0,r.width,r.height);saveCanvasDraft();};im.src=data;}
 $("#undo").onclick=()=>{const prev=undoStack.pop();if(prev)restore(prev);};
 $("#clear").onclick=()=>{snapshot();ctx.clearRect(0,0,canvas.width,canvas.height);};
 $("#save").onclick=()=>{const data=canvas.toDataURL("image/png");let saved=JSON.parse(localStorage.getItem("luminaryDrawings")||"[]");saved.unshift(data);saved=saved.slice(0,8);localStorage.setItem("luminaryDrawings",JSON.stringify(saved));renderGallery();};
@@ -743,7 +744,7 @@ function loadCanvasDraft(){
  });
 }
 canvas.addEventListener('pointerup',saveCanvasDraft);canvas.addEventListener('pointercancel',saveCanvasDraft);
-$('#clear').addEventListener('click',saveCanvasDraft);$('#undo').addEventListener('click',saveCanvasDraft);
+$('#clear').addEventListener('click',saveCanvasDraft);
 requestAnimationFrame(()=>requestAnimationFrame(loadCanvasDraft));
 new ResizeObserver(()=>{if(!draftLoaded&&canvas.getBoundingClientRect().width>10)loadCanvasDraft();}).observe(canvas);
 
@@ -759,6 +760,7 @@ const artistPalette=[
 ];
 $('#artistPalette').innerHTML=artistPalette.map(([name,color])=>'<button type="button" class="artist-swatch" data-ink="'+color+'" aria-label="'+name+'" title="'+name+'" style="--swatch:'+color+'"></button>').join('');
 function showSelectedInk(){
+ renderLetterPreview();
  $('.artist-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ink===$('#ink').value)));
 }
 $('.artist-swatch').forEach(b=>b.onclick=()=>{
@@ -770,25 +772,77 @@ $('#ink').addEventListener('input',showSelectedInk);
 $('#brushStyle').addEventListener('change',()=>{if(erasing)$('#eraser').click();});
 $('#eraserStyle').addEventListener('change',()=>{if(!erasing)$('#eraser').click();});
 $('#inkOpacity').addEventListener('input',()=>{$('#opacityValue').value=$('#inkOpacity').value+'%';});
-showSelectedInk();
-$('#addLettering').onclick=()=>{
- const input=$('#artText'),value=input.value.trim();
- if(!value){input.focus();return;}
- const rect=canvas.getBoundingClientRect();
- if(!rect.width||!rect.height)return;
- snapshot();
- ctx.save();
- ctx.globalCompositeOperation='source-over';
- ctx.globalAlpha=Number($('#inkOpacity').value)/100;
- ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle=$('#ink').value;
+const letteringCanvas=$('#letterPreview');
+const letteringContext=letteringCanvas.getContext('2d');
+let letteringActive=false;
+function drawLettering(context,width,height){
  const size=Math.max(8,Math.min(110,Number($('#letterSize').value)||34));
- ctx.font=size+'px '+$('#artFont').value;
- ctx.fillText(value,rect.width/2,rect.height/2,rect.width*.88);
- ctx.restore();
- saveCanvasDraft();
- notify('Lettering added at canvas center. Use Undo to remove it.');
+ const angle=Number($('#letterAngle').value)*Math.PI/180;
+ context.save();
+ context.translate(width*Number($('#letterX').value)/100,height*Number($('#letterY').value)/100);
+ context.rotate(angle);
+ context.globalCompositeOperation='source-over';
+ context.globalAlpha=Number($('#inkOpacity').value)/100;
+ context.textAlign='center';context.textBaseline='middle';
+ context.fillStyle=$('#ink').value;
+ context.font=size+'px '+$('#artFont').value;
+ context.fillText($('#artText').value.trim(),0,0,width*.88);
+ context.restore();
+}
+function renderLetterPreview(){
+ if(!letteringActive)return;
+ const {width,height}=canvas.getBoundingClientRect();
+ if(!width||!height)return;
+ letteringCanvas.width=canvas.width;
+ letteringCanvas.height=canvas.height;
+ letteringContext.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+ drawLettering(letteringContext,width,height);
+ $('#applyLettering').disabled=!$('#artText').value.trim();
+}
+function placeLetterPreview(event){
+ if(!letteringActive)return false;
+ const rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return true;
+ $('#letterX').value=String(Math.max(0,Math.min(100,(event.clientX-rect.left)*100/rect.width)));
+ $('#letterY').value=String(Math.max(0,Math.min(100,(event.clientY-rect.top)*100/rect.height)));
+ renderLetterPreview();
+ return true;
+}
+function showLetterPlacement(active){
+ letteringActive=active;
+ $('#letterPlacement').hidden=!active;
+ letteringCanvas.hidden=!active;
+ if(active)renderLetterPreview();
+}
+for(const id of ['artText','artFont','letterSize','letterX','letterY','inkOpacity']){
+ $('#'+id).addEventListener('input',renderLetterPreview);
+}
+$('#letterAngle').addEventListener('input',()=>{
+ $('#letterAngleValue').value=$('#letterAngle').value+'°';
+ renderLetterPreview();
+});
+$('#addLettering').onclick=()=>{
+ if(!$('#artText').value.trim()){$('#artText').focus();return;}
+ showLetterPlacement(true);
+ $('#letterX').focus();
 };
+$('#cancelLettering').onclick=()=>{
+ showLetterPlacement(false);
+ $('#addLettering').focus();
+};
+$('#applyLettering').onclick=()=>{
+ if(!letteringActive||!$('#artText').value.trim())return;
+ const {width,height}=canvas.getBoundingClientRect();
+ if(!width||!height)return;
+ snapshot();
+ drawLettering(ctx,width,height);
+ showLetterPlacement(false);
+ saveCanvasDraft();
+ $('#addLettering').focus();
+ notify('Lettering added. Use Undo to remove it.');
+};
+new ResizeObserver(renderLetterPreview).observe(canvas);
+showSelectedInk();
 
 const COLOR_KEY='upfront-art-color-v6';
 const skillLevels=[
